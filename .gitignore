@@ -18,6 +18,10 @@ node_modules/.tmp/
 !.env.example
 *.local
 
+# Certificados locais de desenvolvimento (mkcert)
+# Contêm chaves privadas e nunca devem ser versionados.
+.cert/
+
 # Logs
 logs/
 *.log

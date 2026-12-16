@@ -1,0 +1,95 @@
+# =============================================================================
+# Sync Streams — prova de revogação (rascunho para o PowerSync)
+# =============================================================================
+#
+# Este arquivo NÃO é aplicado automaticamente por nada. Ele deve ser colado no
+# editor de Sync Streams do PowerSync Cloud (ou usado no PowerSync
+# auto-hospedado) APENAS depois de:
+#
+#   1. aplicar supabase/migrations/20261211190000_revocation_poc_schema.sql;
+#   2. criar o powersync_role e conceder SELECT nas tabelas publicadas
+#      (spaces, space_members, cards e card_list_items);
+#   3. configurar a conexão do PowerSync com o Supabase.
+#
+# Regras de autorização:
+#   * o usuário vem SEMPRE do JWT (`auth.user_id()`), nunca de parâmetro
+#     enviado pelo cliente;
+#   * a ÚNICA fonte de autorização é space_members, exatamente como nas
+#     políticas RLS. Não existe atalho para o criador do espaço: se a linha de
+#     associação dele não existir, ele também não recebe os dados;
+#   * a CTE global `authorized_spaces` é usada por todas as streams, para que
+#     espaço, participantes, cartões e itens de lista nunca fiquem
+#     inconsistentes;
+#   * as referências à CTE usam subconsulta explícita
+#     `(SELECT space_id FROM authorized_spaces)`, sem depender do atalho
+#     `IN cte_name`.
+#
+# Observações:
+#   * `space_members` tem chave primária composta (space_id, user_id). O SDK
+#     do PowerSync exige uma coluna `id` text em cada tabela sincronizada, por
+#     isso a stream concatena as duas colunas em `id`. Esse `id` é apenas
+#     local; escritas nessa tabela ficam fora do escopo desta prova.
+#   * `auth.user_id()` é comparado diretamente, sem cast. O validador do
+#     PowerSync rejeita `::uuid` com "Invalid SQLite cast", porque as Streams
+#     são compiladas para SQLite. A comparação direta segue o exemplo oficial
+#     com Supabase; ainda precisa ser confirmada contra uma instância real.
+#   * `config:` / `with:` global / `streams:` seguem a sintaxe atual das Sync
+#     Streams (edition 3). Validar no dashboard antes de publicar.
+#   * Ao remover uma linha de space_members, todas as buckets mudam para o
+#     usuário removido. A limpeza dos dados locais só acontece quando o cliente
+#     aplica um novo checkpoint; até lá os dados antigos podem continuar no
+#     SQLite local (limitação já registrada na POC 1).
+#   * A publicação do Postgres é restrita a estas quatro tabelas
+#     (spaces, space_members, cards, card_list_items). O PowerSync lê todo o
+#     WAL publicado, então não adicione tabelas à publicação sem revisar este
+#     arquivo e o escopo da prova.
+#   * `card_activity` e `user_activity_state` não são publicadas nem
+#     sincronizadas (decisão D3).
+# =============================================================================
+
+config:
+  edition: 3
+
+# Fonte única de autorização: espaços em que o usuário tem linha em
+# space_members. Compartilhada por todas as streams.
+with:
+  authorized_spaces: |
+    SELECT space_id
+    FROM space_members
+    WHERE user_id = auth.user_id()
+
+streams:
+  # Espaços em que o usuário tem linha em space_members.
+  spaces:
+    auto_subscribe: true
+    query: |
+      SELECT *
+      FROM spaces
+      WHERE id IN (SELECT space_id FROM authorized_spaces)
+
+  # Participantes dos espaços autorizados. Inclui a própria linha do usuário.
+  space_members:
+    auto_subscribe: true
+    query: |
+      SELECT *,
+             space_id::text || '.' || user_id::text AS id
+      FROM space_members
+      WHERE space_id IN (SELECT space_id FROM authorized_spaces)
+
+  # Cartões dos espaços autorizados.
+  cards:
+    auto_subscribe: true
+    query: |
+      SELECT *
+      FROM cards
+      WHERE space_id IN (SELECT space_id FROM authorized_spaces)
+
+  # Itens de cartões Lista dos espaços autorizados (Fatia B, Entrega 2).
+  # A autorização é a mesma CTE global; `card_activity`/`user_activity_state`
+  # permanecem fora das streams (D3).
+  card_list_items:
+    auto_subscribe: true
+    query: |
+      SELECT *
+      FROM card_list_items
+      WHERE space_id IN (SELECT space_id FROM authorized_spaces)

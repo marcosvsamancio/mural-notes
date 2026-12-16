@@ -1,0 +1,14 @@
+# Configuração mínima do Supabase para o projeto Mural-teste (Tarefa 7.9.9).
+# Criada sem sobrescrever nada: este repositório não tinha config.toml.
+# Apenas o project_id e a seção da Edge Function de upload são declarados;
+# os demais comportamentos usam os padrões do CLI/plataforma.
+
+project_id = "pkqhhrguvmvuszwkyakh"
+
+[functions.upload-crud]
+# A função valida o JWT internamente via auth.getUser() (actor = sub) e
+# rejeita com 401 quem não está autenticado. verify_jwt=false aqui evita
+# que o gateway rejeite o preflight CORS (OPTIONS sem Authorization)
+# antes de a função poder responder — a autenticação continua obrigatória
+# dentro da função.
+verify_jwt = false

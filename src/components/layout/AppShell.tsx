@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { SyncStatusIndicator } from '../sync/SyncStatusIndicator'
 import { SpaceSwitcher } from '../spaces/SpaceSwitcher'
 import {
   ArchiveIcon,
@@ -53,7 +54,10 @@ export function AppShell() {
             </span>
           </NavLink>
 
-          <SpaceSwitcher />
+          <div className={styles.headerActions}>
+            <SyncStatusIndicator />
+            <SpaceSwitcher />
+          </div>
         </div>
       </header>
 

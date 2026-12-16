@@ -1,0 +1,20 @@
+\set ON_ERROR_STOP on
+SET search_path = validation, public;
+\echo '=== L8 rollback of card deletion ==='
+BEGIN;
+SELECT delete_card_proto('a0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000040','10000000-0000-4000-8000-000000000001');
+ROLLBACK;
+SELECT CASE WHEN EXISTS (SELECT 1 FROM cards WHERE id='b0000000-0000-4000-8000-000000000040')
+             AND NOT tombstoned('cards','b0000000-0000-4000-8000-000000000040')
+            THEN 'PASS L8a rollback: card present, no tombstone'
+            ELSE 'FAIL L8a' END AS l8a;
+BEGIN;
+SELECT delete_card_proto('a0000000-0000-4000-8000-000000000001','b0000000-0000-4000-8000-000000000040','10000000-0000-4000-8000-000000000001');
+\set ON_ERROR_STOP off
+SELECT 1/0;
+\set ON_ERROR_STOP on
+ROLLBACK;
+SELECT CASE WHEN EXISTS (SELECT 1 FROM cards WHERE id='b0000000-0000-4000-8000-000000000040')
+             AND NOT tombstoned('cards','b0000000-0000-4000-8000-000000000040')
+            THEN 'PASS L8b error-abort rollback: card present, no tombstone'
+            ELSE 'FAIL L8b' END AS l8b;

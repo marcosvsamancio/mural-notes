@@ -1,0 +1,30 @@
+{
+  "labels": [
+    {"id": "L01", "input": "  Compras  "},
+    {"id": "L02", "input": "Árvore"},
+    {"id": "L03", "input": "árvore"},
+    {"id": "L04", "input": "Maçã"},
+    {"id": "L05", "input": "maca"},
+    {"id": "L06", "input": "İSTANBUL"},
+    {"id": "L07", "input": "istanbul"},
+    {"id": "L08", "input": "éetude"},
+    {"id": "L09", "input": "étude"},
+    {"id": "L10", "input": "Café   com  leite"},
+    {"id": "L11", "input": "   "},
+    {"id": "L12", "input": "Straße"},
+    {"id": "L13", "input": "Æsop"},
+    {"id": "L14", "input": "Œuvre"},
+    {"id": "L15", "input": "Åsa"},
+    {"id": "L16", "input": "Åsa"},
+    {"id": "L17", "input": "ＦＵＬＬＷＩＤＴＨ"},
+    {"id": "L18", "input": "Σίσυφος"}
+  ],
+  "emails": [
+    {"id": "E01", "input": "  User.Name+tag@Example.COM "},
+    {"id": "E02", "input": "USER@EXAMPLE.COM"},
+    {"id": "E03", "input": "İstanbul@Example.com"},
+    {"id": "E04", "input": "user..dots@example.com"},
+    {"id": "E05", "input": "user@DOMÎNE.com"},
+    {"id": "E06", "input": "plain@example.com"}
+  ]
+}

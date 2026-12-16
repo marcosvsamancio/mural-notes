@@ -1,0 +1,127 @@
+{
+ "labels": [
+  {
+   "id": "L01",
+   "a": "compras",
+   "c": "compras"
+  },
+  {
+   "id": "L02",
+   "a": "árvore",
+   "c": "arvore"
+  },
+  {
+   "id": "L03",
+   "a": "árvore",
+   "c": "arvore"
+  },
+  {
+   "id": "L04",
+   "a": "maçã",
+   "c": "maca"
+  },
+  {
+   "id": "L05",
+   "a": "maca",
+   "c": "maca"
+  },
+  {
+   "id": "L06",
+   "a": "i̇stanbul",
+   "c": "istanbul"
+  },
+  {
+   "id": "L07",
+   "a": "istanbul",
+   "c": "istanbul"
+  },
+  {
+   "id": "L08",
+   "a": "éetude",
+   "c": "eetude"
+  },
+  {
+   "id": "L09",
+   "a": "étude",
+   "c": "etude"
+  },
+  {
+   "id": "L10",
+   "a": "café   com  leite",
+   "c": "cafe com leite"
+  },
+  {
+   "id": "L11",
+   "a": "",
+   "c": ""
+  },
+  {
+   "id": "L12",
+   "a": "straße",
+   "c": "straße"
+  },
+  {
+   "id": "L13",
+   "a": "æsop",
+   "c": "æsop"
+  },
+  {
+   "id": "L14",
+   "a": "œuvre",
+   "c": "œuvre"
+  },
+  {
+   "id": "L15",
+   "a": "åsa",
+   "c": "asa"
+  },
+  {
+   "id": "L16",
+   "a": "åsa",
+   "c": "asa"
+  },
+  {
+   "id": "L17",
+   "a": "ｆｕｌｌｗｉｄｔｈ",
+   "c": "ｆｕｌｌｗｉｄｔｈ"
+  },
+  {
+   "id": "L18",
+   "a": "σίσυφος",
+   "c": "σισυφος"
+  }
+ ],
+ "emails": [
+  {
+   "id": "E01",
+   "lower": "user.name+tag@example.com",
+   "strip": "username@example.com"
+  },
+  {
+   "id": "E02",
+   "lower": "user@example.com",
+   "strip": "user@example.com"
+  },
+  {
+   "id": "E03",
+   "lower": "i̇stanbul@example.com",
+   "strip": "i̇stanbul@example.com"
+  },
+  {
+   "id": "E04",
+   "lower": "user..dots@example.com",
+   "strip": "userdots@example.com"
+  },
+  {
+   "id": "E05",
+   "lower": "user@domîne.com",
+   "strip": "user@domîne.com"
+  },
+  {
+   "id": "E06",
+   "lower": "plain@example.com",
+   "strip": "plain@example.com"
+  }
+ ],
+ "node_version": "v22.23.4"
+}
