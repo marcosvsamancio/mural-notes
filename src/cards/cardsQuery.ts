@@ -13,7 +13,8 @@ export const CARDS_FOR_SPACE_SQL = `
          archived_at, trashed_at, last_activity_at
   FROM cards
   WHERE space_id = ?
-  ORDER BY created_at ASC, id ASC
+  ORDER BY COALESCE(is_pinned, 0) DESC,
+    julianday(COALESCE(last_activity_at, updated_at, created_at)) DESC, id ASC
 `
 
 type CardsDatabase = Pick<PowerSyncDatabaseLike, 'getAll' | 'watchWithCallback'>

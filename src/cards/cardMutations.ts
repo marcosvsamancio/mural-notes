@@ -30,6 +30,15 @@ export interface CardEditInput {
 /** Limite do servidor para `cards.title` na POC (CHECK <= 200). */
 export const CARD_TITLE_MAX_LENGTH = 200
 
+/** Limite do servidor para `cards.body`. */
+export const CARD_BODY_MAX_LENGTH = 20000
+
+export function validateCardBody(body: string): string | null {
+  return [...body].length > CARD_BODY_MAX_LENGTH
+    ? 'O conteúdo deve ter no máximo 20.000 caracteres.'
+    : null
+}
+
 export function validateCardTitle(title: string): string | null {
   const trimmed = title.trim()
   if (!trimmed) return 'Informe um título para o cartão.'
@@ -42,9 +51,11 @@ export function validateCardTitle(title: string): string | null {
 export function validateCardDraft(input: {
   title: string
   spaceId: string
+  body?: string
 }): string | null {
-  const titleError = validateCardTitle(input.title)
-  if (titleError) return titleError
+  const contentError =
+    validateCardTitle(input.title) ?? validateCardBody(input.body ?? '')
+  if (contentError) return contentError
   if (!input.spaceId.trim()) return 'Selecione um espaço válido.'
   return null
 }
@@ -81,7 +92,8 @@ export async function updateCard(
   cardId: string,
   input: CardEditInput,
 ): Promise<void> {
-  const validationError = validateCardTitle(input.title)
+  const validationError =
+    validateCardTitle(input.title) ?? validateCardBody(input.body)
   if (validationError) throw new Error(validationError)
   await database.execute(
     'UPDATE cards SET title = ?, body = ?, updated_at = ? WHERE id = ?',

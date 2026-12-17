@@ -91,6 +91,10 @@ export class FakePowerSyncDatabase implements PowerSyncDatabaseLike {
     },
   )
 
+  readonly disconnect: Mock = vi.fn(async () => {
+    this.#events.push(`disconnect:${this.userId}`)
+  })
+
   readonly close: Mock = vi.fn(async () => {
     this.#events.push(`close:${this.userId}`)
   })

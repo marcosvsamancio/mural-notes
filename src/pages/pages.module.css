@@ -283,3 +283,13 @@
   gap: var(--space-2);
   margin-top: var(--space-2);
 }
+
+@media (max-width: 40rem) {
+  .cardsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cardItem {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

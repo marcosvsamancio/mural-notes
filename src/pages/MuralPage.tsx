@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/auth-context'
 import {
+  CARD_BODY_MAX_LENGTH,
   createCard,
   deleteCard,
   updateCard,
@@ -47,6 +48,8 @@ export function MuralPage() {
   if (spaceId !== previousSpaceId) {
     setPreviousSpaceId(spaceId)
     setCards([])
+    setFormOpen(false)
+    setEditingId(null)
     setCardsStatus(spacesStatus === 'error' ? 'error' : 'loading')
   }
 
@@ -150,7 +153,7 @@ export function MuralPage() {
     event.preventDefault()
     if (!database || !user || !spaceId) return
     const input: CardEditInput = { title, body }
-    const validationError = validateCardDraft({ title, spaceId })
+    const validationError = validateCardDraft({ title, body, spaceId })
     if (validationError) {
       setFormError(validationError)
       return
@@ -274,6 +277,7 @@ export function MuralPage() {
             value={body}
             onChange={(event) => setBody(event.target.value)}
             rows={4}
+            maxLength={CARD_BODY_MAX_LENGTH}
             disabled={busy}
           />
           {formError && (

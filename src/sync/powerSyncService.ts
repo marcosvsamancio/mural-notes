@@ -155,7 +155,7 @@ export class PowerSyncService {
   /** Sincroniza o serviço com a sessão: conecta com usuário; limpa sem usuário. */
   syncUser(userId: string | null): Promise<void> {
     return userId === null
-      ? this.disconnectAndClearCurrent()
+      ? this.closeCurrent()
       : this.connectForUser(userId)
   }
 
@@ -178,11 +178,28 @@ export class PowerSyncService {
     return promise
   }
 
+  /** Saída explícita: apaga a réplica e a fila de envio. */
   async disconnectAndClearCurrent(): Promise<void> {
     this.#activeConnect = null
-    await this.#enqueue(async () => {
-      await this.#teardownCurrentDatabase()
-    })
+    await this.#enqueue(() => this.#teardownCurrentDatabase(true))
+  }
+
+  /**
+   * Sessão perdida ou troca de usuário: fecha sem apagar, para não perder o
+   * que ainda não foi enviado. O arquivo é isolado por usuário.
+   */
+  async closeCurrent(): Promise<void> {
+    this.#activeConnect = null
+    await this.#enqueue(() => this.#teardownCurrentDatabase(false))
+  }
+
+  /** Quantidade de operações locais ainda não enviadas. */
+  async pendingUploads(): Promise<number> {
+    const database = this.#database as unknown as {
+      getUploadQueueStats?: () => Promise<{ count: number }>
+    } | null
+    if (!database?.getUploadQueueStats) return 0
+    return (await database.getUploadQueueStats()).count
   }
 
   #enqueue(task: () => Promise<void>): Promise<void> {
@@ -197,7 +214,7 @@ export class PowerSyncService {
     }
 
     if (this.#database || this.#currentUserId) {
-      await this.#teardownCurrentDatabase()
+      await this.#teardownCurrentDatabase(false)
     }
 
     if (this.#endpoint === null) {
@@ -275,7 +292,7 @@ export class PowerSyncService {
     }
   }
 
-  async #teardownCurrentDatabase(): Promise<void> {
+  async #teardownCurrentDatabase(clear: boolean): Promise<void> {
     this.#generation++
     const database = this.#database
     const unregister = this.#unregisterStatusListener
@@ -291,14 +308,22 @@ export class PowerSyncService {
     }
 
     if (database) {
-      try {
-        // clearLocal: false preserva as tabelas localOnly (quarentena e
-        // rejeições do uploader) no arquivo OPFS do próprio usuário; o
-        // arquivo é isolado por usuário, então nada vaza entre contas.
-        await database.disconnectAndClear({ soft: false, clearLocal: false })
-      } catch {
-        // Mesmo com falha na limpeza, a referência é descartada abaixo e o
-        // próximo usuário abre o próprio banco: nunca há acesso cruzado.
+      if (clear) {
+        try {
+          // clearLocal: false preserva as tabelas localOnly (quarentena e
+          // rejeições do uploader) no arquivo OPFS do próprio usuário; o
+          // arquivo é isolado por usuário, então nada vaza entre contas.
+          await database.disconnectAndClear({ soft: false, clearLocal: false })
+        } catch {
+          // Mesmo com falha na limpeza, a referência é descartada abaixo e o
+          // próximo usuário abre o próprio banco: nunca há acesso cruzado.
+        }
+      } else {
+        try {
+          await database.disconnect()
+        } catch {
+          // O fechamento abaixo descarta a conexão.
+        }
       }
       try {
         await database.close()

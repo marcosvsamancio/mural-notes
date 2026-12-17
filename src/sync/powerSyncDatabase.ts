@@ -41,6 +41,7 @@ export interface PowerSyncDatabaseLike {
     authenticator: Authenticator
     upload?: MutationUploader
   }) => Promise<void>
+  disconnect: () => Promise<void>
   disconnectAndClear: (options?: {
     soft?: boolean
     clearLocal?: boolean

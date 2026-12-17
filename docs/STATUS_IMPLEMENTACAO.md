@@ -340,3 +340,9 @@ permanece após visualizado.
 - **Validação local (PostgreSQL 16.16 descartável, Podman, `wal_level=logical`, container removido):** 65 asserções sequenciais PASS (T01–T20, T18a/T18b), C1–C6 concorrentes PASS sem deadlock, 82 PASS em `supabase/tests/revocation_poc_security.sql`, cenários S1–S9 de `tools/validation/upload-7_9_7/rpc-scenarios.sql` OK e `npm test` 299/299 em 29 arquivos. Harness e logs em `tools/validation/fatia-b/`.
 - **Sem acesso remoto:** nada foi aplicado/alterado em `Mural-teste`, `Nós`, `Mural-Produção`, PowerSync Cloud, publicação, Sync Streams ou Edge Functions; nenhum commit/push; especificação v1.1.0 não alterada. A frase “Fatia B não implementada” do registro anterior refere-se ao estado até a auditoria e fica superada por esta atualização.
 - **Pendências (Entrega 2):** ampliar `upload_crud_transaction`/uploader para `card_list_items` e criação atômica lista+itens; mapear reordenação/rejeições no uploader; exclusão isolada com tombstone próprio (D4); publicação/streams e schema local PowerSync; interface/E2E; aplicar a migration remotamente só com autorização explícita. Relatório: `docs/RELATORIO_IMPLEMENTACAO_TAREFA_8_3_FATIA_B_ENTREGA_1.md`.
+
+## 16/12/2026 — correções de auditoria (local, NÃO aplicadas no remoto)
+
+- Migration `20261216170000_cards_hardening.sql`: `authenticated` deixa de escrever direto em `cards`; edições atualizam `last_activity_at`.
+- Cliente: limite de 20.000 caracteres; só o botão Sair apaga o banco local (com confirmação se houver pendências); ordem por fixação e atividade; duas colunas no celular.
+- Pendente: verificar quais migrations da Fatia B estão no remoto.

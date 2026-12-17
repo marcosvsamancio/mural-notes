@@ -192,6 +192,7 @@ describe('PowerSyncService', () => {
     const { service } = makeService(fakeFactory)
 
     await service.connectForUser('user-a')
+    await service.disconnectAndClearCurrent()
     await service.connectForUser('user-b')
 
     const previous = fakeFactory.created[0]
@@ -199,6 +200,18 @@ describe('PowerSyncService', () => {
     expect(previous?.close).toHaveBeenCalled()
     expect(service.getState()).toEqual({ kind: 'synced', userId: 'user-b' })
     expect(service.getDatabase()).toBe(fakeFactory.created[1])
+  })
+
+  it('troca de usuário sem saída explícita não apaga a fila anterior', async () => {
+    const fakeFactory = createFakeDatabaseFactory()
+    const { service } = makeService(fakeFactory)
+
+    await service.connectForUser('user-a')
+    await service.syncUser(null)
+    await service.connectForUser('user-b')
+
+    expect(fakeFactory.created[0]?.disconnectAndClear).not.toHaveBeenCalled()
+    expect(fakeFactory.created[0]?.close).toHaveBeenCalled()
   })
 
   it('erro de conexão entra em estado error seguro, descarta o banco e permite nova tentativa', async () => {

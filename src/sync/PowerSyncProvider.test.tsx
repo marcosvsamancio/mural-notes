@@ -97,7 +97,7 @@ describe('PowerSyncProvider', () => {
     expect(fakeFactory.created[0]?.connect).toHaveBeenCalledTimes(1)
   })
 
-  it('no logout, limpa o banco local e volta para o estado parado', async () => {
+  it('ao perder a sessão, fecha o banco sem apagar e volta para o estado parado', async () => {
     const fakeFactory = createFakeDatabaseFactory()
     const { supabaseMock } = renderWithSync(
       { initialSession: createMockSession() },
@@ -114,10 +114,8 @@ describe('PowerSyncProvider', () => {
     expect(
       await screen.findByLabelText('Sincronização: Sincronização parada'),
     ).toBeInTheDocument()
-    expect(database?.disconnectAndClear).toHaveBeenCalledWith({
-      soft: false,
-      clearLocal: false,
-    })
+    expect(database?.disconnectAndClear).not.toHaveBeenCalled()
+    expect(database?.disconnect).toHaveBeenCalled()
     expect(database?.close).toHaveBeenCalled()
   })
 

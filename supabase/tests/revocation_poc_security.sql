@@ -46,6 +46,12 @@
 
 begin;
 
+-- Desde 20261216120000 o cliente não escreve direto em cards. Aqui o grant é
+-- devolvido só dentro desta transação (há ROLLBACK no fim), para seguir
+-- testando as políticas RLS como segunda camada. O bloqueio em si é testado
+-- em upload_hardening.sql.
+grant insert, update, delete on public.cards to authenticated;
+
 -- -----------------------------------------------------------------------------
 -- Guardas de ambiente
 -- -----------------------------------------------------------------------------

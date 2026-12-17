@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/auth-context'
 import { EmptyState } from '../components/ui/EmptyState'
 import { SettingsIcon } from '../components/ui/icons'
+import { useSync } from '../sync/sync-context'
 import { UploadProblemsSection } from '../sync/UploadProblemsSection'
 import styles from './pages.module.css'
 
 export function SettingsPage() {
   const { user, signOut } = useAuth()
+  const { service } = useSync()
   const [isSigningOut, setIsSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState<string | null>(null)
 
@@ -15,9 +17,20 @@ export function SettingsPage() {
     setSignOutError(null)
     setIsSigningOut(true)
     try {
+      const pending = await service.pendingUploads()
+      if (
+        pending > 0 &&
+        !window.confirm(
+          `Há ${pending} alteração(ões) ainda não enviada(s). Sair apaga essas alterações deste aparelho. Sair mesmo assim?`,
+        )
+      ) {
+        return
+      }
+      await service.disconnectAndClearCurrent()
       const { error } = await signOut()
       if (error) {
         setSignOutError(error.message)
+        if (user) await service.connectForUser(user.id)
       }
       // Em caso de sucesso, a alteração de sessão redireciona para /entrar.
     } catch {
