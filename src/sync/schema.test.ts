@@ -98,6 +98,8 @@ describe('syncSchema', () => {
       'is_priority',
       'is_pinned',
       'color',
+      'url',
+      'link_description',
       'archived_at',
       'trashed_at',
       'last_activity_at',

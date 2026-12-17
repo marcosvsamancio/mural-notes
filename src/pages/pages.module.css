@@ -327,3 +327,8 @@
   color: var(--color-text-muted);
   cursor: pointer;
 }
+
+.cardLink {
+  color: var(--color-accent);
+  overflow-wrap: anywhere;
+}

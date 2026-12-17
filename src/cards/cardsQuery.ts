@@ -10,7 +10,7 @@ import type { CardRow } from '../sync/schema'
 export const CARDS_FOR_SPACE_SQL = `
   SELECT id, space_id, type, title, body, created_by, created_at, updated_at,
          state, previous_state, is_priority, is_pinned, color,
-         archived_at, trashed_at, last_activity_at
+         archived_at, trashed_at, last_activity_at, url, link_description
   FROM cards
   WHERE space_id = ?
   ORDER BY COALESCE(is_pinned, 0) DESC,

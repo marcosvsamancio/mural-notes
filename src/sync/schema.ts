@@ -62,6 +62,8 @@ const cards = new Table(
     is_priority: column.integer,
     is_pinned: column.integer,
     color: column.text,
+    url: column.text,
+    link_description: column.text,
     archived_at: column.text,
     trashed_at: column.text,
     last_activity_at: column.text,
@@ -153,6 +155,8 @@ export type CardRow = {
   space_id: string
   type: string
   title: string
+  url: string | null
+  link_description: string | null
   body: string
   created_by: string
   created_at: string

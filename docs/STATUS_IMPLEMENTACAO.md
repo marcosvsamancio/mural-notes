@@ -351,3 +351,7 @@ permanece após visualizado.
 
 - Criar e renomear lista; adicionar, editar, marcar e remover itens. `is_checked` é convertido para boolean no envio.
 - Fora desta entrega: reordenação, links, e a lista subir no Mural quando um item muda.
+
+## 17/12/2026 — cartão de link (local, migration 20261217120000 a aplicar)
+
+- Um link por cartão, em `cards.url` e `cards.link_description` (sem tabela `card_links`).

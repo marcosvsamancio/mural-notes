@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/auth-context'
 import { ListItems } from '../cards/ListItems'
+import { createLink, normalizeUrl, updateLink } from '../cards/linkMutations'
 import {
   createList,
   renameList,
@@ -44,7 +45,8 @@ export function MuralPage() {
   const [busy, setBusy] = useState(false)
   const [queueCount, setQueueCount] = useState<number | null>(null)
 
-  const [isList, setIsList] = useState(false)
+  const [kind, setKind] = useState<'text' | 'list' | 'link'>('text')
+  const [url, setUrl] = useState('')
   const database = service.getDatabase()
   const spaceId = currentSpace?.id ?? null
 
@@ -129,8 +131,9 @@ export function MuralPage() {
     // Reavalia também quando o estado de sincronização muda.
   }, [database, syncState.kind])
 
-  function startCreate(list = false) {
-    setIsList(list)
+  function startCreate(next: 'text' | 'list' | 'link' = 'text') {
+    setKind(next)
+    setUrl('')
     setEditingId(null)
     setTitle('')
     setBody('')
@@ -141,9 +144,10 @@ export function MuralPage() {
 
   function startEdit(card: CardRow) {
     setEditingId(card.id)
-    setIsList(card.type === 'list')
+    setKind(card.type === 'list' || card.type === 'link' ? card.type : 'text')
+    setUrl(card.url ?? '')
     setTitle(card.title)
-    setBody(card.body ?? '')
+    setBody((card.type === 'link' ? card.link_description : card.body) ?? '')
     setFormError(null)
     setNotice(null)
     setFormOpen(true)
@@ -160,6 +164,10 @@ export function MuralPage() {
     if (!database || !user || !spaceId) return
     const input: CardEditInput = { title, body }
     const validationError = validateCardDraft({ title, body, spaceId })
+    if (kind === 'link' && !normalizeUrl(url)) {
+      setFormError('Informe um endereço válido (http ou https).')
+      return
+    }
     if (validationError) {
       setFormError(validationError)
       return
@@ -168,7 +176,12 @@ export function MuralPage() {
     setFormError(null)
     setNotice(null)
     try {
-      if (isList) {
+      if (kind === 'link') {
+        const db = database as unknown as CardDatabase
+        const link = { title, url, description: body }
+        if (editingId) await updateLink(db, editingId, link)
+        else await createLink(db, { ...link, spaceId, userId: user.id })
+      } else if (kind === 'list') {
         const db = database as unknown as CardDatabase
         if (editingId) await renameList(db, editingId, title)
         else await createList(db, { title, spaceId, userId: user.id })
@@ -257,10 +270,18 @@ export function MuralPage() {
           <button
             type="button"
             className={styles.secondaryButton}
-            onClick={() => startCreate(true)}
+            onClick={() => startCreate('list')}
             disabled={busy}
           >
             Nova lista
+          </button>
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={() => startCreate('link')}
+            disabled={busy}
+          >
+            Novo link
           </button>
           {notice && (
             <p className={styles.noticeText} role="status">
@@ -273,7 +294,7 @@ export function MuralPage() {
       {formOpen && currentSpace && (
         <form className={styles.cardForm} onSubmit={(event) => void handleSubmit(event)}>
           <h2 className={styles.formTitle}>
-            {editingId ? 'Editar' : isList ? 'Nova lista' : 'Novo cartão'}
+            {editingId ? 'Editar' : { text: 'Novo cartão', list: 'Nova lista', link: 'Novo link' }[kind]}
           </h2>
           <label className={styles.fieldLabel} htmlFor="card-title">
             Título
@@ -286,10 +307,26 @@ export function MuralPage() {
             maxLength={200}
             disabled={busy}
           />
-          {!isList && (
+          {kind === 'link' && (
+            <>
+              <label className={styles.fieldLabel} htmlFor="card-url">
+                Endereço
+              </label>
+              <input
+                id="card-url"
+                className={styles.fieldInput}
+                inputMode="url"
+                value={url}
+                onChange={(event) => setUrl(event.target.value)}
+                maxLength={2000}
+                disabled={busy}
+              />
+            </>
+          )}
+          {kind !== 'list' && (
             <>
           <label className={styles.fieldLabel} htmlFor="card-body">
-            Conteúdo
+            {kind === 'link' ? 'Observação (opcional)' : 'Conteúdo'}
           </label>
           <textarea
             id="card-body"
@@ -297,7 +334,7 @@ export function MuralPage() {
             value={body}
             onChange={(event) => setBody(event.target.value)}
             rows={4}
-            maxLength={CARD_BODY_MAX_LENGTH}
+            maxLength={kind === 'link' ? 2000 : CARD_BODY_MAX_LENGTH}
             disabled={busy}
           />
             </>
@@ -344,6 +381,19 @@ export function MuralPage() {
             <article key={card.id} className={styles.cardItem}>
               <h2 className={styles.cardTitle}>{card.title}</h2>
               {card.body ? <p className={styles.cardBody}>{card.body}</p> : null}
+              {card.type === 'link' && normalizeUrl(card.url ?? '') && (
+                <a
+                  className={styles.cardLink}
+                  href={normalizeUrl(card.url ?? '') ?? undefined}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {card.url}
+                </a>
+              )}
+              {card.link_description ? (
+                <p className={styles.cardBody}>{card.link_description}</p>
+              ) : null}
               {card.type === 'list' && database && (
                 <ListItems database={database} cardId={card.id} spaceId={card.space_id ?? ''} />
               )}

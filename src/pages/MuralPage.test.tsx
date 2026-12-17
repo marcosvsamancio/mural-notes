@@ -25,6 +25,8 @@ function makeCard(overrides: Partial<CardRow> = {}): CardRow {
     archived_at: null,
     trashed_at: null,
     last_activity_at: '2026-01-01T00:00:00.000Z',
+    url: null,
+    link_description: null,
     ...overrides,
   }
 }
