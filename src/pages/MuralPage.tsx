@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/auth-context'
+import { ListItems } from '../cards/ListItems'
 import {
+  createList,
+  renameList,
   CARD_BODY_MAX_LENGTH,
   createCard,
   deleteCard,
@@ -41,6 +44,7 @@ export function MuralPage() {
   const [busy, setBusy] = useState(false)
   const [queueCount, setQueueCount] = useState<number | null>(null)
 
+  const [isList, setIsList] = useState(false)
   const database = service.getDatabase()
   const spaceId = currentSpace?.id ?? null
 
@@ -125,7 +129,8 @@ export function MuralPage() {
     // Reavalia também quando o estado de sincronização muda.
   }, [database, syncState.kind])
 
-  function startCreate() {
+  function startCreate(list = false) {
+    setIsList(list)
     setEditingId(null)
     setTitle('')
     setBody('')
@@ -136,6 +141,7 @@ export function MuralPage() {
 
   function startEdit(card: CardRow) {
     setEditingId(card.id)
+    setIsList(card.type === 'list')
     setTitle(card.title)
     setBody(card.body ?? '')
     setFormError(null)
@@ -162,7 +168,11 @@ export function MuralPage() {
     setFormError(null)
     setNotice(null)
     try {
-      if (editingId) {
+      if (isList) {
+        const db = database as unknown as CardDatabase
+        if (editingId) await renameList(db, editingId, title)
+        else await createList(db, { title, spaceId, userId: user.id })
+      } else if (editingId) {
         await updateCard(database as unknown as CardDatabase, editingId, input)
       } else {
         await createCard(database as unknown as CardDatabase, { spaceId, title, body, userId: user.id })
@@ -239,10 +249,18 @@ export function MuralPage() {
           <button
             type="button"
             className={styles.primaryButton}
-            onClick={startCreate}
+            onClick={() => startCreate()}
             disabled={busy}
           >
             Novo cartão
+          </button>
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={() => startCreate(true)}
+            disabled={busy}
+          >
+            Nova lista
           </button>
           {notice && (
             <p className={styles.noticeText} role="status">
@@ -255,7 +273,7 @@ export function MuralPage() {
       {formOpen && currentSpace && (
         <form className={styles.cardForm} onSubmit={(event) => void handleSubmit(event)}>
           <h2 className={styles.formTitle}>
-            {editingId ? 'Editar cartão' : 'Novo cartão'}
+            {editingId ? 'Editar' : isList ? 'Nova lista' : 'Novo cartão'}
           </h2>
           <label className={styles.fieldLabel} htmlFor="card-title">
             Título
@@ -268,6 +286,8 @@ export function MuralPage() {
             maxLength={200}
             disabled={busy}
           />
+          {!isList && (
+            <>
           <label className={styles.fieldLabel} htmlFor="card-body">
             Conteúdo
           </label>
@@ -280,6 +300,8 @@ export function MuralPage() {
             maxLength={CARD_BODY_MAX_LENGTH}
             disabled={busy}
           />
+            </>
+          )}
           {formError && (
             <p className={styles.errorText} role="alert">
               {formError}
@@ -322,6 +344,9 @@ export function MuralPage() {
             <article key={card.id} className={styles.cardItem}>
               <h2 className={styles.cardTitle}>{card.title}</h2>
               {card.body ? <p className={styles.cardBody}>{card.body}</p> : null}
+              {card.type === 'list' && database && (
+                <ListItems database={database} cardId={card.id} spaceId={card.space_id ?? ''} />
+              )}
               <div className={styles.cardActions}>
                 <button
                   type="button"

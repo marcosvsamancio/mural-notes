@@ -128,7 +128,9 @@ export function createUploadHandler(
             id: entry.id,
             op: entry.op,
             table: entry.table,
-            ...(entry.opData !== undefined ? { opData: entry.opData } : {}),
+            ...(entry.opData !== undefined
+              ? { opData: toServerData(entry.table, entry.opData) }
+              : {}),
             ...(entry.previousValues !== undefined
               ? { previousValues: entry.previousValues }
               : {}),
@@ -508,4 +510,13 @@ export async function reprocessRejection(
         operationId: result.operationId,
         code: result.code,
       }
+}
+
+/** O SQLite guarda booleanos como 0/1; o servidor exige boolean em JSON. */
+export function toServerData(
+  table: string,
+  data: Record<string, unknown>,
+): Record<string, unknown> {
+  if (table !== 'card_list_items' || typeof data.is_checked !== 'number') return data
+  return { ...data, is_checked: data.is_checked !== 0 }
 }

@@ -346,3 +346,8 @@ permanece após visualizado.
 - Migration `20261216170000_cards_hardening.sql`: `authenticated` deixa de escrever direto em `cards`; edições atualizam `last_activity_at`.
 - Cliente: limite de 20.000 caracteres; só o botão Sair apaga o banco local (com confirmação se houver pendências); ordem por fixação e atividade; duas colunas no celular.
 - Pendente: verificar quais migrations da Fatia B estão no remoto.
+
+## 17/12/2026 — listas na interface (local)
+
+- Criar e renomear lista; adicionar, editar, marcar e remover itens. `is_checked` é convertido para boolean no envio.
+- Fora desta entrega: reordenação, links, e a lista subir no Mural quando um item muda.

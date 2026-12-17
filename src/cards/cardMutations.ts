@@ -108,3 +108,34 @@ export async function deleteCard(
 ): Promise<void> {
   await database.execute('DELETE FROM cards WHERE id = ?', [cardId])
 }
+
+/** Cartão de lista: sem `body` (o servidor exige nulo). */
+export async function createList(
+  database: CardDatabase,
+  input: { title: string; spaceId: string; userId: string },
+): Promise<string> {
+  const error = validateCardDraft(input)
+  if (error) throw new Error(error)
+  const id = crypto.randomUUID()
+  const now = new Date().toISOString()
+  await database.execute(
+    `INSERT INTO cards (id, space_id, type, title, created_by, created_at, updated_at)
+     VALUES (?, ?, 'list', ?, ?, ?, ?)`,
+    [id, input.spaceId, input.title.trim(), input.userId, now, now],
+  )
+  return id
+}
+
+export async function renameList(
+  database: CardDatabase,
+  id: string,
+  title: string,
+): Promise<void> {
+  const error = validateCardTitle(title)
+  if (error) throw new Error(error)
+  await database.execute('UPDATE cards SET title = ?, updated_at = ? WHERE id = ?', [
+    title.trim(),
+    new Date().toISOString(),
+    id,
+  ])
+}
