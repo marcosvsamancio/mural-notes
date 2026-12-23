@@ -359,3 +359,7 @@ permanece após visualizado.
 ## 18/12/2026 — Lixeira, arquivo e fixar (local; migration 20261218120000 a aplicar)
 
 - Excluir move para a Lixeira; exclusão definitiva só de dentro dela. Falta a limpeza automática por retenção.
+
+## 18/12/2026 — busca (local, sem mudança de banco)
+
+- Campo "Buscar neste espaço" no Mural: título, texto, link, observação e itens de lista; ignora acentos e maiúsculas.

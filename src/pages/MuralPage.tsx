@@ -13,6 +13,7 @@ import {
   type CardEditInput,
 } from '../cards/cardMutations'
 import { archiveCard, setPinned, trashCard } from '../cards/cardState'
+import { filterCards } from '../cards/cardSearch'
 import { fetchCardsForSpace, watchCardsForSpace } from '../cards/cardsQuery'
 import { EmptyState } from '../components/ui/EmptyState'
 import { MuralIcon } from '../components/ui/icons'
@@ -47,6 +48,7 @@ export function MuralPage() {
 
   const [kind, setKind] = useState<'text' | 'list' | 'link'>('text')
   const [url, setUrl] = useState('')
+  const [search, setSearch] = useState('')
   const database = service.getDatabase()
   const spaceId = currentSpace?.id ?? null
 
@@ -54,6 +56,7 @@ export function MuralPage() {
   if (spaceId !== previousSpaceId) {
     setPreviousSpaceId(spaceId)
     setCards([])
+    setSearch('')
     setFormOpen(false)
     setEditingId(null)
     setCardsStatus(spacesStatus === 'error' ? 'error' : 'loading')
@@ -239,6 +242,9 @@ export function MuralPage() {
     }
   })()
 
+  const activeCards = cards.filter((c) => (c.state ?? 'active') === 'active')
+  const visibleCards = filterCards(activeCards, search)
+
   return (
     <section className={styles.page} aria-labelledby="mural-title">
       <header className={styles.header}>
@@ -371,16 +377,31 @@ export function MuralPage() {
           Não foi possível ler os cartões deste espaço.
         </p>
       )}
-      {cardsStatus === 'ready' && !cards.some((c) => (c.state ?? 'active') === 'active') && (
+      {cardsStatus === 'ready' && activeCards.length === 0 && (
         <EmptyState
           icon={<MuralIcon />}
           title={`Nenhum cartão no mural de ${currentSpace?.name ?? ''}`}
           description="Toque em Novo cartão para criar o primeiro cartão de texto deste espaço."
         />
       )}
-      {cardsStatus === 'ready' && cards.some((c) => (c.state ?? 'active') === 'active') && (
+      {cardsStatus === 'ready' && activeCards.length > 0 && (
+        <div className={styles.searchRow}>
+          <input
+            type="search"
+            className={styles.fieldInput}
+            aria-label="Buscar neste espaço"
+            placeholder="Buscar neste espaço"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+      )}
+      {cardsStatus === 'ready' && activeCards.length > 0 && search.trim() && visibleCards.length === 0 && (
+        <p className={styles.description}>Nenhum cartão encontrado para “{search.trim()}”.</p>
+      )}
+      {cardsStatus === 'ready' && visibleCards.length > 0 && (
         <div className={styles.cardsGrid}>
-          {cards.filter((c) => (c.state ?? 'active') === 'active').map((card) => (
+          {visibleCards.map((card) => (
             <article key={card.id} className={styles.cardItem}>
               <h2 className={styles.cardTitle}>{card.title}</h2>
               {card.body ? <p className={styles.cardBody}>{card.body}</p> : null}

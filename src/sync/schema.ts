@@ -155,6 +155,8 @@ export type CardRow = {
   space_id: string
   type: string
   title: string
+  /** Só vem da consulta do Mural: texto dos itens da lista, para a busca. */
+  items_text?: string | null
   url: string | null
   link_description: string | null
   body: string

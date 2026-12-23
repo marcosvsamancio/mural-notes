@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { PowerSyncDatabase, WASQLiteVFS } from '@powersync/web'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { syncSchema } from '../sync/schema'
+import { fetchCardsForSpace } from './cardsQuery'
 import { toServerData } from '../sync/uploader'
 import { addItem, setItemChecked } from './listItems'
 import { createList } from './cardMutations'
@@ -73,6 +74,9 @@ describe('listas — fila local', () => {
     const item = await database.get<{ id: string }>('SELECT id FROM card_list_items')
     await setItemChecked(database, item.id, true)
     await setItemChecked(database, item.id, true)
+
+    const [found] = await fetchCardsForSpace(database, spaceId)
+    expect(found?.items_text).toBe('leite')
 
     const batch = await database.getCrudBatch(20)
     const sent = (batch?.crud ?? []).map((e) => ({

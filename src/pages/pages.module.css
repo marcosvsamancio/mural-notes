@@ -332,3 +332,7 @@
   color: var(--color-accent);
   overflow-wrap: anywhere;
 }
+
+.searchRow {
+  margin-block: var(--space-3);
+}
