@@ -355,3 +355,7 @@ permanece após visualizado.
 ## 17/12/2026 — cartão de link (local, migration 20261217120000 a aplicar)
 
 - Um link por cartão, em `cards.url` e `cards.link_description` (sem tabela `card_links`).
+
+## 18/12/2026 — Lixeira, arquivo e fixar (local; migration 20261218120000 a aplicar)
+
+- Excluir move para a Lixeira; exclusão definitiva só de dentro dela. Falta a limpeza automática por retenção.

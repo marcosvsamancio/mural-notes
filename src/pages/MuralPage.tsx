@@ -7,12 +7,12 @@ import {
   renameList,
   CARD_BODY_MAX_LENGTH,
   createCard,
-  deleteCard,
   updateCard,
   validateCardDraft,
   type CardDatabase,
   type CardEditInput,
 } from '../cards/cardMutations'
+import { archiveCard, setPinned, trashCard } from '../cards/cardState'
 import { fetchCardsForSpace, watchCardsForSpace } from '../cards/cardsQuery'
 import { EmptyState } from '../components/ui/EmptyState'
 import { MuralIcon } from '../components/ui/icons'
@@ -203,19 +203,22 @@ export function MuralPage() {
     }
   }
 
-  async function handleDelete(card: CardRow) {
+  async function handleState(
+    card: CardRow,
+    action: (db: CardDatabase) => Promise<void>,
+    done: string,
+  ) {
     if (!database) return
-    if (!window.confirm(`Excluir o cartão "${card.title}"?`)) return
     setBusy(true)
     setFormError(null)
     setNotice(null)
     try {
-      await deleteCard(database as unknown as CardDatabase, card.id)
+      await action(database as unknown as CardDatabase)
       if (editingId === card.id) cancelForm()
-      setNotice('Cartão excluído neste dispositivo.')
+      setNotice(done)
       await refreshQueueCount()
     } catch {
-      setFormError('Não foi possível excluir o cartão neste dispositivo.')
+      setFormError('Não foi possível salvar neste dispositivo.')
     } finally {
       setBusy(false)
     }
@@ -368,16 +371,16 @@ export function MuralPage() {
           Não foi possível ler os cartões deste espaço.
         </p>
       )}
-      {cardsStatus === 'ready' && cards.length === 0 && (
+      {cardsStatus === 'ready' && !cards.some((c) => (c.state ?? 'active') === 'active') && (
         <EmptyState
           icon={<MuralIcon />}
           title={`Nenhum cartão no mural de ${currentSpace?.name ?? ''}`}
           description="Toque em Novo cartão para criar o primeiro cartão de texto deste espaço."
         />
       )}
-      {cardsStatus === 'ready' && cards.length > 0 && (
+      {cardsStatus === 'ready' && cards.some((c) => (c.state ?? 'active') === 'active') && (
         <div className={styles.cardsGrid}>
-          {cards.map((card) => (
+          {cards.filter((c) => (c.state ?? 'active') === 'active').map((card) => (
             <article key={card.id} className={styles.cardItem}>
               <h2 className={styles.cardTitle}>{card.title}</h2>
               {card.body ? <p className={styles.cardBody}>{card.body}</p> : null}
@@ -409,10 +412,26 @@ export function MuralPage() {
                 <button
                   type="button"
                   className={styles.secondaryButton}
-                  onClick={() => void handleDelete(card)}
+                  onClick={() => void handleState(card, (db) => setPinned(db, card.id, !card.is_pinned), card.is_pinned ? 'Cartão desafixado.' : 'Cartão fixado.')}
                   disabled={busy}
                 >
-                  Excluir…
+                  {card.is_pinned ? 'Desafixar' : 'Fixar'}
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => void handleState(card, (db) => archiveCard(db, card.id), 'Cartão arquivado.')}
+                  disabled={busy}
+                >
+                  Arquivar
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => void handleState(card, (db) => trashCard(db, card.id), 'Cartão movido para a Lixeira.')}
+                  disabled={busy}
+                >
+                  Excluir
                 </button>
               </div>
             </article>

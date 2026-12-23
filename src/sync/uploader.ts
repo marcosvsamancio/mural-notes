@@ -517,6 +517,7 @@ export function toServerData(
   table: string,
   data: Record<string, unknown>,
 ): Record<string, unknown> {
-  if (table !== 'card_list_items' || typeof data.is_checked !== 'number') return data
-  return { ...data, is_checked: data.is_checked !== 0 }
+  const column = { card_list_items: 'is_checked', cards: 'is_pinned' }[table]
+  if (!column || typeof data[column] !== 'number') return data
+  return { ...data, [column]: data[column] !== 0 }
 }

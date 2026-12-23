@@ -100,7 +100,7 @@ describe('MuralPage', () => {
     expect(inserts).toHaveLength(0)
   })
 
-  it('editar e excluir cartões existentes da lista', async () => {
+  it('editar e mover cartão para a Lixeira', async () => {
     const confirmSpy = vi.fn(() => true)
     vi.stubGlobal('confirm', confirmSpy)
     const { renderWithSpaces, fakeFactory } = createSpacesHarness(
@@ -126,13 +126,13 @@ describe('MuralPage', () => {
       expect(updates[0]?.[1]).toContain('Cartão editado')
     })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Excluir…' }))
-    expect(confirmSpy).toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Excluir' }))
+    // Excluir não apaga: move para a Lixeira, sem confirmação.
     await waitFor(() => {
-      const deletes = (fakeFactory.created[0]?.execute.mock.calls ?? []).filter(
-        ([sql]) => String(sql).includes('DELETE FROM cards'),
-      )
-      expect(deletes).toHaveLength(1)
+      const calls = fakeFactory.created[0]?.execute.mock.calls ?? []
+      expect(calls.some(([sql]) => String(sql).includes("state = 'trash'"))).toBe(true)
+      expect(calls.some(([sql]) => String(sql).includes('DELETE FROM cards'))).toBe(false)
     })
+    expect(confirmSpy).not.toHaveBeenCalled()
   })
 })
