@@ -12,6 +12,7 @@ import {
   type SignOutResult,
   type SignUpResult,
 } from './auth-context'
+import { isNetworkAuthError, readStoredSession } from './storedSession'
 import { tryGetSupabaseClient } from './supabaseClient'
 
 function missingClientError(): AuthError {
@@ -40,12 +41,10 @@ export function AuthProvider({ children, supabaseClient }: AuthProviderProps) {
     }
 
     let isMounted = true
-    let receivedAuthEvent = false
 
     const {
       data: { subscription },
     } = client.auth.onAuthStateChange((_event, nextSession) => {
-      receivedAuthEvent = true
       if (!isMounted) {
         return
       }
@@ -53,27 +52,62 @@ export function AuthProvider({ children, supabaseClient }: AuthProviderProps) {
       setIsLoading(false)
     })
 
-    client.auth
-      .getSession()
-      .then(({ data, error }) => {
-        // Se um evento de autenticação já chegou, ele é a fonte mais recente
-        // e o resultado do getSession (possivelmente anterior) é ignorado.
-        if (!isMounted || receivedAuthEvent) {
-          return
-        }
-        if (!error) {
-          setSession(data.session)
-        }
-        setIsLoading(false)
-      })
-      .catch(() => {
-        if (isMounted && !receivedAuthEvent) {
-          setIsLoading(false)
-        }
-      })
+    // Sem rede e com o token vencido, o Supabase demora ~25 s para desistir e
+    // depois espera ~60 s antes de renovar de novo. Por isso: sem rede, abrimos
+    // já em modo local com a sessão guardada no aparelho; com rede lenta,
+    // esperamos 3 s; e seguimos tentando renovar enquanto estiver em modo local.
+    let usingStored = false
+    let retryTimer: ReturnType<typeof setTimeout> | undefined
+    let fallbackTimer: ReturnType<typeof setTimeout> | undefined
+
+    function openWithStoredSession(): boolean {
+      const stored = readStoredSession(window.localStorage)
+      if (!stored) return false
+      usingStored = true
+      setSession((current) => current ?? stored)
+      setIsLoading(false)
+      return true
+    }
+
+    function loadSession() {
+      clearTimeout(retryTimer)
+      clearTimeout(fallbackTimer)
+      if (!navigator.onLine && openWithStoredSession()) return
+      fallbackTimer = setTimeout(() => {
+        if (isMounted) openWithStoredSession()
+      }, 3000)
+      client!.auth
+        .getSession()
+        .then(({ data, error }) => {
+          if (!isMounted) return
+          clearTimeout(fallbackTimer)
+          if (!error) {
+            usingStored = false
+            setSession(data.session)
+            setIsLoading(false)
+          } else if (isNetworkAuthError(error)) {
+            if (!openWithStoredSession()) setIsLoading(false)
+            retryTimer = setTimeout(loadSession, 20000)
+          } else {
+            setIsLoading(false)
+          }
+        })
+        .catch(() => {
+          if (isMounted) setIsLoading(false)
+        })
+    }
+
+    loadSession()
+    const onOnline = () => {
+      if (usingStored) loadSession()
+    }
+    window.addEventListener('online', onOnline)
 
     return () => {
       isMounted = false
+      clearTimeout(retryTimer)
+      clearTimeout(fallbackTimer)
+      window.removeEventListener('online', onOnline)
       subscription.unsubscribe()
     }
   }, [client])

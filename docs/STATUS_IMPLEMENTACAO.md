@@ -375,3 +375,7 @@ permanece após visualizado.
 ## 18/12/2026 — PWA (local)
 
 - Instalável (manifest + ícones provisórios) e shell offline via service worker (vite-plugin-pwa, autoUpdate). Precache ~8,7 MB (variantes do SQLite wasm). Desligado em desenvolvimento.
+
+## 18/12/2026 — sessão offline (local)
+
+- Sem rede e com o token vencido, o app abre em modo local com a sessão guardada (sem esperar os ~25 s do Supabase) e tenta renovar a cada 20 s / ao voltar a rede. Envios continuam exigindo login válido.
