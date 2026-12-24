@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import { BASENAME } from './src/app/routing.ts'
 
@@ -34,7 +35,42 @@ function readHttpsConfig() {
 export default defineConfig({
   // Raiz do domínio (ver `BASENAME`).
   base: `${BASENAME}/`,
-  plugins: [react()],
+  plugins: [
+    react(),
+    VitePWA({
+      // Só o shell do app é guardado; chamadas ao Supabase/PowerSync nunca
+      // passam pelo cache. Em desenvolvimento o service worker fica desligado.
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'Mural Compartilhado',
+        short_name: 'Mural',
+        description: 'Mural de cartões compartilhado da família.',
+        lang: 'pt-BR',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        background_color: '#171512',
+        theme_color: '#4d6b5b',
+        icons: [
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: '/icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,wasm}'],
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+        navigateFallback: '/index.html',
+        cleanupOutdatedCaches: true,
+      },
+    }),
+  ],
   server: {
     // Porta própria: o Ninho usa a 5173 e navegador isola dados por origem.
     port: 5180,

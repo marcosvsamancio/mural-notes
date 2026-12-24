@@ -371,3 +371,7 @@ permanece após visualizado.
 ## 18/12/2026 — publicação
 
 - App na raiz do domínio (BASENAME vazio); `vercel.json` com rewrite SPA; a prova de revogação não entra no build.
+
+## 18/12/2026 — PWA (local)
+
+- Instalável (manifest + ícones provisórios) e shell offline via service worker (vite-plugin-pwa, autoUpdate). Precache ~8,7 MB (variantes do SQLite wasm). Desligado em desenvolvimento.
