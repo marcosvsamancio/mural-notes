@@ -48,7 +48,7 @@ function renderApp(
 }
 
 describe('App', () => {
-  it('gera links de navegação com o prefixo /mural/', async () => {
+  it('gera links de navegação com o raiz', async () => {
     renderApp()
 
     const navigation = await screen.findByRole('navigation', {
@@ -57,21 +57,21 @@ describe('App', () => {
 
     expect(
       within(navigation).getByRole('link', { name: 'Mural' }),
-    ).toHaveAttribute('href', '/mural')
+    ).toHaveAttribute('href', '/')
     expect(
       within(navigation).getByRole('link', { name: 'Prioridades' }),
-    ).toHaveAttribute('href', '/mural/prioridades')
+    ).toHaveAttribute('href', '/prioridades')
     expect(
       within(navigation).getByRole('link', { name: 'Arquivo' }),
-    ).toHaveAttribute('href', '/mural/arquivo')
+    ).toHaveAttribute('href', '/arquivo')
     expect(
       within(navigation).getByRole('link', { name: 'Ajustes' }),
-    ).toHaveAttribute('href', '/mural/ajustes')
+    ).toHaveAttribute('href', '/ajustes')
     expect(
       screen.getByRole('link', {
         name: 'Mural Compartilhado — ir para o Mural',
       }),
-    ).toHaveAttribute('href', '/mural')
+    ).toHaveAttribute('href', '/')
   })
 
   it('exibe o Mural e as quatro áreas na navegação principal', async () => {

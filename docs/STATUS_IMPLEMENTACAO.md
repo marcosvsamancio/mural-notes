@@ -367,3 +367,7 @@ permanece após visualizado.
 ## 18/12/2026 — reordenar itens (local, sem mudança de banco)
 
 - Arrastar pela alça (mouse) ou segurar o item (toque); teclado via dnd-kit. Envia a lista completa em `_metadata`. Nova dependência: @dnd-kit (rodar `npm install`).
+
+## 18/12/2026 — publicação
+
+- App na raiz do domínio (BASENAME vazio); `vercel.json` com rewrite SPA; a prova de revogação não entra no build.

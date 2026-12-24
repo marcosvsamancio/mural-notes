@@ -44,5 +44,6 @@ Thumbs.db
 *.sw?
 
 # Ferramentas
+supabase/.temp/
 .vitest/
 .eslintcache

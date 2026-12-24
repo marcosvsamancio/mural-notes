@@ -1,5 +1,5 @@
 /**
- * Prefixo público sob o qual o Mural é servido. A raiz do domínio pertence ao
- * OpenToDo, por isso o Mural ocupa `/mural/`.
+ * Prefixo das rotas. O app é servido na raiz do domínio; deixe vazio.
+ * (Para servir sob um subcaminho, use por exemplo '/mural'.)
  */
-export const BASENAME = '/mural'
+export const BASENAME = ''

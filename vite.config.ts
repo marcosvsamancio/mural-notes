@@ -32,10 +32,13 @@ function readHttpsConfig() {
 
 // https://vite.dev/config/
 export default defineConfig({
-  // O Mural é servido sob `/mural/`; a raiz do domínio pertence ao OpenToDo.
+  // Raiz do domínio (ver `BASENAME`).
   base: `${BASENAME}/`,
   plugins: [react()],
   server: {
+    // Porta própria: o Ninho usa a 5173 e navegador isola dados por origem.
+    port: 5180,
+    strictPort: true,
     // Endereços IP da rede local já são aceitos pelo Vite por padrão.
     ...(useHttps ? { https: readHttpsConfig() } : {}),
   },
@@ -51,10 +54,8 @@ export default defineConfig({
       input: {
         // O aplicativo principal continua sendo a entrada padrão.
         mural: fileURLToPath(new URL('./index.html', import.meta.url)),
-        // Página isolada da prova técnica de revogação. Não entra na navegação.
-        'prova-revogacao': fileURLToPath(
-          new URL('./prova-revogacao.html', import.meta.url),
-        ),
+        // A página da prova técnica de revogação fica só no servidor de
+        // desenvolvimento; não entra no build publicado.
       },
     },
   },
