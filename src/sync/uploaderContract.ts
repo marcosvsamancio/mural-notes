@@ -86,6 +86,8 @@ export interface CrudEntryInput {
   opData?: Readonly<Record<string, unknown>> | undefined
   /** Valores anteriores apenas se a tabela usar `trackPrevious` (ver lacuna acima). */
   previousValues?: Readonly<Record<string, unknown>> | undefined
+  /** Texto livre da entrada (`_metadata`); usado na reordenação de listas. */
+  metadata?: string | undefined
 }
 
 /** Transação CRUD recebida do PowerSync, já desacoplada da classe do SDK. */
@@ -561,6 +563,7 @@ function snapshotCrudEntries(
         table: entry.table,
         ...(opData !== undefined ? { opData } : {}),
         ...(previousValues !== undefined ? { previousValues } : {}),
+        ...(typeof entry.metadata === 'string' ? { metadata: entry.metadata } : {}),
       }
       return Object.freeze(copied)
     }),

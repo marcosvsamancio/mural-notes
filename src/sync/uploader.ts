@@ -134,6 +134,7 @@ export function createUploadHandler(
             ...(entry.previousValues !== undefined
               ? { previousValues: entry.previousValues }
               : {}),
+            ...(entry.metadata !== undefined ? { metadata: entry.metadata } : {}),
           })),
         }),
       })

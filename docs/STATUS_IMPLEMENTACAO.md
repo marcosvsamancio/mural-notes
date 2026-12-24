@@ -363,3 +363,7 @@ permanece após visualizado.
 ## 18/12/2026 — busca (local, sem mudança de banco)
 
 - Campo "Buscar neste espaço" no Mural: título, texto, link, observação e itens de lista; ignora acentos e maiúsculas.
+
+## 18/12/2026 — reordenar itens (local, sem mudança de banco)
+
+- Arrastar pela alça (mouse) ou segurar o item (toque); teclado via dnd-kit. Envia a lista completa em `_metadata`. Nova dependência: @dnd-kit (rodar `npm install`).

@@ -83,6 +83,8 @@ const cardListItems = new Table(
   },
   {
     trackPrevious: { columns: ['space_id'] },
+    // Reordenação envia `_metadata` (lista completa); ver reorderItems.
+    trackMetadata: true,
     indexes: {
       card_list_items_card_position_idx: ['card_id', 'position'],
     },

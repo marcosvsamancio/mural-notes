@@ -336,3 +336,10 @@
 .searchRow {
   margin-block: var(--space-3);
 }
+
+.dragHandle {
+  cursor: grab;
+  color: var(--color-text-muted);
+  user-select: none;
+  padding-inline: var(--space-1);
+}

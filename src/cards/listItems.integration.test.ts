@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { syncSchema } from '../sync/schema'
 import { fetchCardsForSpace } from './cardsQuery'
 import { toServerData } from '../sync/uploader'
-import { addItem, setItemChecked } from './listItems'
+import { addItem, moveItem, reorderItems, setItemChecked } from './listItems'
 import { createList } from './cardMutations'
 
 /**
@@ -92,5 +92,28 @@ describe('listas — fila local', () => {
     expect(sent[0]?.data).not.toHaveProperty('body')
     expect(sent[1]?.data.is_checked).toBe(false)
     expect(sent[2]?.data.is_checked).toBe(true)
+  })
+})
+
+describe('listas — reordenação', () => {
+  it('uma transação, só linhas que mudam, com a lista completa em metadata', async () => {
+    const database = await makeDatabase('reorder.db')
+    const spaceId = crypto.randomUUID()
+    const cardId = await createList(database, { title: 'L', spaceId, userId: crypto.randomUUID() })
+    for (const text of ['a', 'b', 'c']) await addItem(database, { cardId, spaceId, text })
+    await database.getCrudBatch(50).then((b) => b?.complete())
+    const rows = await database.getAll<{ id: string }>(
+      'SELECT id FROM card_list_items ORDER BY position',
+    )
+    const ids = rows.map((r) => r.id)
+    const ordered = moveItem(ids, 0, 2)
+    await reorderItems(database as never, cardId, ids, ordered)
+
+    const tx = await database.getNextCrudTransaction()
+    const entries = tx?.crud ?? []
+    expect(entries.length).toBe(3)
+    const meta = JSON.parse(entries[0]?.metadata ?? '{}')
+    expect(meta).toEqual({ kind: 'list-reorder', cardId, orderedItemIds: ordered })
+    expect(entries.every((e) => e.metadata === entries[0]?.metadata)).toBe(true)
   })
 })
