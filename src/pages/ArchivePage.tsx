@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { deleteCard, type CardDatabase } from '../cards/cardMutations'
-import { restoreCard, trashCard, unarchiveCard } from '../cards/cardState'
+import { restoreCard, trashCard, trashDaysLeft, unarchiveCard } from '../cards/cardState'
 import { watchCardsForSpace } from '../cards/cardsQuery'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ArchiveIcon } from '../components/ui/icons'
@@ -72,6 +72,17 @@ export function ArchivePage() {
             {section.cards.map((card) => (
               <article key={card.id} className={styles.cardItem}>
                 <h3>{card.title}</h3>
+                {card.state === 'trash' && (
+                  <p className={styles.cardBody}>
+                    {(() => {
+                      const left = trashDaysLeft(card.trashed_at)
+                      if (left === null) return null
+                      return left <= 1
+                        ? 'Será excluído em breve.'
+                        : `Será excluído automaticamente em ${left} dias.`
+                    })()}
+                  </p>
+                )}
                 <div className={styles.cardActions}>
                   {card.state === 'archived' ? (
                     <>

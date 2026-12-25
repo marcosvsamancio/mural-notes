@@ -63,3 +63,15 @@ export async function setPriority(
     id,
   ])
 }
+
+/** Retenção padrão da Lixeira (dias). O servidor exclui após esse prazo. */
+export const TRASH_RETENTION_DAYS = 30
+
+/** Dias inteiros que faltam para a exclusão automática (mínimo 0). */
+export function trashDaysLeft(trashedAt: string | null, now: Date = new Date()): number | null {
+  if (!trashedAt) return null
+  const start = new Date(trashedAt).getTime()
+  if (Number.isNaN(start)) return null
+  const left = Math.ceil(TRASH_RETENTION_DAYS - (now.getTime() - start) / 86_400_000)
+  return Math.max(0, left)
+}

@@ -388,3 +388,8 @@ permanece após visualizado.
 ## 25/12/2026 — Prioridades (local; migration 20261225120000 a aplicar)
 
 - Botão "Prioridade" no cartão; aba Prioridades lista os cartões ativos marcados. O endpoint de envio aceita `is_priority`.
+
+## 26/12/2026 — limpeza automática da Lixeira (local; migration 20261226120000 a aplicar)
+
+- `space_settings` (retenção 30 dias, sem UI ainda) e `private.purge_expired_trash()`, agendada diariamente por pg_cron (03:17 UTC). Se o pg_cron não puder ser ativado pela migration, ativar em Database > Extensions e rodar `select cron.schedule(...)` do arquivo. Arquivados nunca expiram; exclusão gera tombstone.
+- Arquivo > Lixeira mostra os dias restantes.
