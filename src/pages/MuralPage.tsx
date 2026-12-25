@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/auth-context'
+import { MyInvites } from '../spaces/MyInvites'
 import { ListItems } from '../cards/ListItems'
 import { createLink, normalizeUrl, updateLink } from '../cards/linkMutations'
 import {
@@ -265,6 +266,7 @@ export function MuralPage() {
             : ''}
         </p>
       </header>
+      <MyInvites />
 
       {currentSpace && (
         <div className={styles.toolbar}>

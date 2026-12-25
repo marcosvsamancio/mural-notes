@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/auth-context'
 import { EmptyState } from '../components/ui/EmptyState'
 import { SettingsIcon } from '../components/ui/icons'
+import { SpacesSection } from '../spaces/SpacesSection'
 import { useSync } from '../sync/sync-context'
 import { UploadProblemsSection } from '../sync/UploadProblemsSection'
 import styles from './pages.module.css'
@@ -55,6 +56,8 @@ export function SettingsPage() {
         title="Configurações em preparação"
         description="Tema, densidade, etiquetas, participantes, retenção da Lixeira e integrações serão adicionados nas próximas etapas."
       />
+
+      <SpacesSection />
 
       <section
         className={styles.accountCard}

@@ -51,6 +51,7 @@ begin;
 -- testando as políticas RLS como segunda camada. O bloqueio em si é testado
 -- em upload_hardening.sql.
 grant insert, update, delete on public.cards to authenticated;
+grant insert, update, delete on public.space_members to authenticated;
 
 -- -----------------------------------------------------------------------------
 -- Guardas de ambiente

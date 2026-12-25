@@ -379,3 +379,8 @@ permanece após visualizado.
 ## 18/12/2026 — sessão offline (local)
 
 - Sem rede e com o token vencido, o app abre em modo local com a sessão guardada (sem esperar os ~25 s do Supabase) e tenta renovar a cada 20 s / ao voltar a rede. Envios continuam exigindo login válido.
+
+## 19/12/2026 — convites e espaços (local; migration 20261219120000 a aplicar)
+
+- Convite por e-mail SEM envio: o convidado vê e aceita ao entrar; exige e-mail confirmado igual ao convidado; 7 dias. RPCs: create/revoke/list invites, my_pending_invites, accept, list members, leave. `space_members` deixa de aceitar escrita direta.
+- Ajustes: espaço atual, participantes, convidar, cancelar, sair, criar espaço. Mural: aviso de convites recebidos.
