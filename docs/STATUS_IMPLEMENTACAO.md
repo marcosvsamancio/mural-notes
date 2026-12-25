@@ -384,3 +384,7 @@ permanece após visualizado.
 
 - Convite por e-mail SEM envio: o convidado vê e aceita ao entrar; exige e-mail confirmado igual ao convidado; 7 dias. RPCs: create/revoke/list invites, my_pending_invites, accept, list members, leave. `space_members` deixa de aceitar escrita direta.
 - Ajustes: espaço atual, participantes, convidar, cancelar, sair, criar espaço. Mural: aviso de convites recebidos.
+
+## 25/12/2026 — Prioridades (local; migration 20261225120000 a aplicar)
+
+- Botão "Prioridade" no cartão; aba Prioridades lista os cartões ativos marcados. O endpoint de envio aceita `is_priority`.

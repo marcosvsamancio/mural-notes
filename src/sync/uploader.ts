@@ -518,7 +518,11 @@ export function toServerData(
   table: string,
   data: Record<string, unknown>,
 ): Record<string, unknown> {
-  const column = { card_list_items: 'is_checked', cards: 'is_pinned' }[table]
-  if (!column || typeof data[column] !== 'number') return data
-  return { ...data, [column]: data[column] !== 0 }
+  const columns: string[] =
+    { card_list_items: ['is_checked'], cards: ['is_pinned', 'is_priority'] }[table] ?? []
+  const out = { ...data }
+  for (const column of columns) {
+    if (typeof out[column] === 'number') out[column] = out[column] !== 0
+  }
+  return out
 }

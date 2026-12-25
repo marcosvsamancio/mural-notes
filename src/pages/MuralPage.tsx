@@ -13,7 +13,7 @@ import {
   type CardDatabase,
   type CardEditInput,
 } from '../cards/cardMutations'
-import { archiveCard, setPinned, trashCard } from '../cards/cardState'
+import { archiveCard, setPinned, setPriority, trashCard } from '../cards/cardState'
 import { filterCards } from '../cards/cardSearch'
 import { fetchCardsForSpace, watchCardsForSpace } from '../cards/cardsQuery'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -431,6 +431,20 @@ export function MuralPage() {
                   disabled={busy}
                 >
                   Editar
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() =>
+                    void handleState(
+                      card,
+                      (db) => setPriority(db, card.id, !card.is_priority),
+                      card.is_priority ? 'Prioridade removida.' : 'Marcado como prioridade.',
+                    )
+                  }
+                  disabled={busy}
+                >
+                  {card.is_priority ? '★ Prioridade' : '☆ Prioridade'}
                 </button>
                 <button
                   type="button"

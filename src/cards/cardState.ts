@@ -51,3 +51,15 @@ export async function setPinned(
     id,
   ])
 }
+
+export async function setPriority(
+  db: CardDatabase,
+  id: string,
+  priority: boolean,
+): Promise<void> {
+  await db.execute('UPDATE cards SET is_priority = ?, updated_at = ? WHERE id = ?', [
+    priority ? 1 : 0,
+    new Date().toISOString(),
+    id,
+  ])
+}
