@@ -393,3 +393,8 @@ permanece após visualizado.
 
 - `space_settings` (retenção 30 dias, sem UI ainda) e `private.purge_expired_trash()`, agendada diariamente por pg_cron (03:17 UTC). Se o pg_cron não puder ser ativado pela migration, ativar em Database > Extensions e rodar `select cron.schedule(...)` do arquivo. Arquivados nunca expiram; exclusão gera tombstone.
 - Arquivo > Lixeira mostra os dias restantes.
+
+## 27/12/2026 — remover participante (local; migration 20261227120000 a aplicar)
+
+- `remove_space_member`: só o criador remove outros; o criador não é removível; o removido pode ser convidado de novo. Ajustes mostra "Remover" ao criador.
+- Pendente: transferência de posse (exige alterar os gatilhos que protegem `spaces.created_by` e `space_members.role`).

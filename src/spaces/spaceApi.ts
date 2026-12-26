@@ -4,7 +4,8 @@ import { tryGetSupabaseClient } from '../auth/supabaseClient'
 const MESSAGES: Record<string, string> = {
   INVALID_EMAIL: 'Informe um e-mail válido.',
   ALREADY_MEMBER: 'Essa pessoa já participa do espaço.',
-  NOT_MEMBER: 'Você não participa deste espaço.',
+  NOT_MEMBER: 'Essa pessoa não participa deste espaço.',
+  NOT_OWNER: 'Só quem criou o espaço pode remover participantes.',
   EMAIL_MISMATCH: 'Este convite é para outro e-mail ou o e-mail ainda não foi confirmado.',
   INVALID_INVITE: 'Convite inválido ou já utilizado.',
   INVITE_EXPIRED: 'O convite expirou. Peça um novo.',
@@ -42,5 +43,7 @@ export const spaceApi = {
   members: (spaceId: string) => rpc<Member[]>('list_space_members', { p_space_id: spaceId }),
   myInvites: () => rpc<MyInvite[]>('my_pending_invites'),
   accept: (inviteId: string) => rpc<string>('accept_space_invite', { p_invite_id: inviteId }),
+  removeMember: (spaceId: string, userId: string) =>
+    rpc<void>('remove_space_member', { p_space_id: spaceId, p_user_id: userId }),
   leave: (spaceId: string) => rpc<void>('leave_space', { p_space_id: spaceId }),
 }

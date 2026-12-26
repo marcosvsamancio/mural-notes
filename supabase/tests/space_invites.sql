@@ -42,6 +42,24 @@ begin
   perform pg_temp.as_user(a);
   perform public.revoke_space_invite(inv);
   assert (select count(*) from public.list_space_invites(sp)) = 0;
+  -- remoção de participante
+  inv := public.create_space_invite(sp, 'bia@ex.com');
+  perform pg_temp.as_user(b);
+  perform public.accept_space_invite(inv);
+  begin perform public.remove_space_member(sp, a); assert false;
+  exception when others then assert sqlerrm = 'NOT_OWNER', sqlerrm; end;
+  perform pg_temp.as_user(a);
+  begin perform public.remove_space_member(sp, a); assert false;
+  exception when others then assert sqlerrm = 'OWNER_CANNOT_LEAVE', sqlerrm; end;
+  begin perform public.remove_space_member(sp, c); assert false;
+  exception when others then assert sqlerrm = 'NOT_MEMBER', sqlerrm; end;
+  perform public.remove_space_member(sp, b);
+  perform pg_temp.as_user(b);
+  assert not private.is_space_member(sp), 'removido perde o acesso';
+  perform pg_temp.as_user(a);
+  inv := public.create_space_invite(sp, 'bia@ex.com');
+  perform pg_temp.as_user(b);
+  assert public.accept_space_invite(inv) = sp, 'pode ser convidado de novo';
   raise notice 'PASSOU: convites';
 end;
 $t$;

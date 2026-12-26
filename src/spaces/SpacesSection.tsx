@@ -48,7 +48,20 @@ export function SpacesSection() {
             <ul>
               {members.map((m) => (
                 <li key={m.user_id}>
-                  {m.email} {m.role === 'owner' ? '(criador)' : ''}
+                  {m.email} {m.role === 'owner' ? '(criador)' : ''}{' '}
+                  {isOwner && m.role !== 'owner' && (
+                    <button
+                      type="button"
+                      className={styles.secondaryButton}
+                      onClick={() => {
+                        if (window.confirm(`Remover ${m.email} do espaço “${currentSpace.name}”?`)) {
+                          run(spaceApi.removeMember(currentSpace.id, m.user_id), 'Participante removido.')
+                        }
+                      }}
+                    >
+                      Remover
+                    </button>
+                  )}
                 </li>
               ))}
               {invites.map((i) => (
