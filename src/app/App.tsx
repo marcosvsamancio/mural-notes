@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '../auth/AuthProvider'
+import { InvitePage } from '../pages/InvitePage'
 import { ProtectedRoute } from '../auth/ProtectedRoute'
 import { PowerSyncProvider } from '../sync/PowerSyncProvider'
 import type { PowerSyncService } from '../sync/powerSyncService'
@@ -34,6 +35,7 @@ export function App({ supabaseClient, powerSyncService }: AppProps) {
                 <Route path="prioridades" element={<PrioritiesPage />} />
                 <Route path="arquivo" element={<ArchivePage />} />
                 <Route path="ajustes" element={<SettingsPage />} />
+                <Route path="convite/:token" element={<InvitePage />} />
                 <Route
                   path="diagnostico-persistencia"
                   element={<PersistenceDiagnosticsPage />}

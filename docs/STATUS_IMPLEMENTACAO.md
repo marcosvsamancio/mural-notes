@@ -398,3 +398,7 @@ permanece após visualizado.
 
 - `remove_space_member`: só o criador remove outros; o criador não é removível; o removido pode ser convidado de novo. Ajustes mostra "Remover" ao criador.
 - Pendente: transferência de posse (exige alterar os gatilhos que protegem `spaces.created_by` e `space_members.role`).
+
+## 28/12/2026 — convite por link (local; migration 20261228120000 a aplicar)
+
+- Token de 244 bits mostrado uma vez; servidor guarda só o hash; uso único, 7 dias, até 5 ativos por espaço; exige login com e-mail confirmado. Rota `/convite/:token` (volta após login). Ajustes: gerar, copiar, cancelar.

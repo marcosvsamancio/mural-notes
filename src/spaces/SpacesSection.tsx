@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../auth/auth-context'
 import styles from '../pages/pages.module.css'
 import { useSpaces } from './spaces-context'
-import { spaceApi, type Invite, type Member } from './spaceApi'
+import { spaceApi, type Invite, type LinkInvite, type Member } from './spaceApi'
 
 export function SpacesSection() {
   const { user } = useAuth()
@@ -10,6 +10,8 @@ export function SpacesSection() {
   const spaceId = currentSpace?.id ?? null
   const [members, setMembers] = useState<Member[]>([])
   const [invites, setInvites] = useState<Invite[]>([])
+  const [links, setLinks] = useState<LinkInvite[]>([])
+  const [newLink, setNewLink] = useState<string | null>(null)
   const [email, setEmail] = useState('')
   const [newName, setNewName] = useState('')
   const [message, setMessage] = useState<string | null>(null)
@@ -19,6 +21,7 @@ export function SpacesSection() {
     if (!spaceId) return
     spaceApi.members(spaceId).then(setMembers, () => setMembers([]))
     spaceApi.invites(spaceId).then(setInvites, () => setInvites([]))
+    spaceApi.links(spaceId).then(setLinks, () => setLinks([]))
   }, [spaceId])
   useEffect(load, [load])
 
@@ -86,6 +89,51 @@ export function SpacesSection() {
             >
               Convidar
             </button>
+            <p className={styles.accountDescription}>Ou convide por link (uso único, vale 7 dias):</p>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => {
+                setError(null)
+                setMessage(null)
+                spaceApi.createLink(currentSpace.id).then(
+                  (token) => {
+                    setNewLink(`${window.location.origin}/convite/${token}`)
+                    load()
+                  },
+                  (e: Error) => setError(e.message),
+                )
+              }}
+            >
+              Gerar link de convite
+            </button>
+            {newLink && (
+              <div>
+                <input readOnly aria-label="Link de convite" className={styles.fieldInput} value={newLink} onFocus={(e) => e.currentTarget.select()} />
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => navigator.clipboard?.writeText(newLink).then(() => setMessage('Link copiado.'), () => setMessage('Copie o link manualmente.'))}
+                >
+                  Copiar
+                </button>
+                <p className={styles.accountDescription}>
+                  Este link aparece só agora. Quem tiver o link e uma conta com e-mail confirmado entra no espaço: compartilhe apenas com quem você quer convidar.
+                </p>
+              </div>
+            )}
+            {links.length > 0 && (
+              <ul>
+                {links.map((l) => (
+                  <li key={l.id}>
+                    Link ativo até {new Date(l.expires_at).toLocaleDateString('pt-BR')}{' '}
+                    <button type="button" className={styles.secondaryButton} onClick={() => { setNewLink(null); run(spaceApi.revokeLink(l.id), 'Link cancelado.') }}>
+                      Cancelar
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             {!isOwner && members.length > 0 && (
               <button
                 type="button"
