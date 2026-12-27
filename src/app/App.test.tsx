@@ -59,9 +59,6 @@ describe('App', () => {
       within(navigation).getByRole('link', { name: 'Mural' }),
     ).toHaveAttribute('href', '/')
     expect(
-      within(navigation).getByRole('link', { name: 'Prioridades' }),
-    ).toHaveAttribute('href', '/prioridades')
-    expect(
       within(navigation).getByRole('link', { name: 'Arquivo' }),
     ).toHaveAttribute('href', '/arquivo')
     expect(
@@ -74,7 +71,7 @@ describe('App', () => {
     ).toHaveAttribute('href', '/')
   })
 
-  it('exibe o Mural e as quatro áreas na navegação principal', async () => {
+  it('exibe o Mural e as três áreas na navegação principal', async () => {
     renderApp()
 
     expect(
@@ -85,13 +82,10 @@ describe('App', () => {
       name: 'Navegação principal',
     })
 
-    expect(within(navigation).getAllByRole('link')).toHaveLength(4)
+    expect(within(navigation).getAllByRole('link')).toHaveLength(3)
     expect(
       within(navigation).getByRole('link', { name: 'Mural' }),
     ).toHaveAttribute('aria-current', 'page')
-    expect(
-      within(navigation).getByRole('link', { name: 'Prioridades' }),
-    ).toBeInTheDocument()
     expect(
       within(navigation).getByRole('link', { name: 'Arquivo' }),
     ).toBeInTheDocument()
@@ -100,7 +94,7 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
-  it('navega entre as quatro áreas', async () => {
+  it('navega entre as três áreas', async () => {
     const user = userEvent.setup()
     renderApp()
 
@@ -110,15 +104,6 @@ describe('App', () => {
       name: 'Navegação principal',
     })
 
-    await user.click(
-      within(navigation).getByRole('link', { name: 'Prioridades' }),
-    )
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Prioridades' }),
-    ).toBeInTheDocument()
-    expect(
-      within(navigation).getByRole('link', { name: 'Prioridades' }),
-    ).toHaveAttribute('aria-current', 'page')
 
     await user.click(within(navigation).getByRole('link', { name: 'Arquivo' }))
     expect(
@@ -192,7 +177,7 @@ describe('App', () => {
 
   it('após o login, volta para a rota protegida pretendida', async () => {
     const user = userEvent.setup()
-    renderApp('/prioridades', { initialSession: null })
+    renderApp('/arquivo', { initialSession: null })
 
     await screen.findByRole('heading', { level: 1, name: 'Entrar' })
 
@@ -201,7 +186,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Prioridades' }),
+      await screen.findByRole('heading', { level: 1, name: 'Arquivo' }),
     ).toBeInTheDocument()
   })
 

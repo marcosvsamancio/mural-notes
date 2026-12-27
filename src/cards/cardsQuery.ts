@@ -15,7 +15,7 @@ export const CARDS_FOR_SPACE_SQL = `
           WHERE i.card_id = cards.id) AS items_text
   FROM cards
   WHERE space_id = ?
-  ORDER BY COALESCE(is_pinned, 0) DESC,
+  ORDER BY COALESCE(is_priority, 0) DESC,
     julianday(COALESCE(last_activity_at, updated_at, created_at)) DESC, id ASC
 `
 

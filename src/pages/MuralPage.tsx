@@ -13,7 +13,7 @@ import {
   type CardDatabase,
   type CardEditInput,
 } from '../cards/cardMutations'
-import { archiveCard, setPinned, setPriority, trashCard } from '../cards/cardState'
+import { archiveCard, setPriority, trashCard } from '../cards/cardState'
 import { CardLabels, LabelName, useLabels } from '../labels/labels'
 import { Comments } from '../comments/Comments'
 import { filterCards } from '../cards/cardSearch'
@@ -53,6 +53,7 @@ export function MuralPage() {
   const [url, setUrl] = useState('')
   const [search, setSearch] = useState('')
   const [labelFilter, setLabelFilter] = useState<string | null>(null)
+  const [onlyPriority, setOnlyPriority] = useState(false)
   const database = service.getDatabase()
   const spaceId = currentSpace?.id ?? null
 
@@ -62,6 +63,7 @@ export function MuralPage() {
     setCards([])
     setSearch('')
     setLabelFilter(null)
+    setOnlyPriority(false)
     setFormOpen(false)
     setEditingId(null)
     setCardsStatus(spacesStatus === 'error' ? 'error' : 'loading')
@@ -250,7 +252,9 @@ export function MuralPage() {
   const activeCards = cards.filter((c) => (c.state ?? 'active') === 'active')
   const { labels, links } = useLabels(spaceId)
   const activeFilter = labels.some((l) => l.id === labelFilter) ? labelFilter : null
-  const visibleCards = filterCards(activeCards, search).filter(
+  const hasPriority = activeCards.some((c) => c.is_priority)
+  const priorityFilter = onlyPriority && hasPriority
+  const visibleCards = filterCards(activeCards, search).filter((c) => !priorityFilter || c.is_priority).filter(
     (c) => !activeFilter || links.some((l) => l.card_id === c.id && l.label_id === activeFilter),
   )
 
@@ -406,6 +410,14 @@ export function MuralPage() {
           />
         </div>
       )}
+      {cardsStatus === 'ready' && hasPriority && (
+        <div className={styles.formActions}>
+          <button type="button" className={styles.secondaryButton} aria-pressed={priorityFilter}
+            onClick={() => setOnlyPriority(!priorityFilter)}>
+            {priorityFilter ? '✓ ' : ''}★ Só prioridades
+          </button>
+        </div>
+      )}
       {cardsStatus === 'ready' && activeCards.length > 0 && labels.length > 0 && (
         <div className={styles.formActions} role="group" aria-label="Filtrar por etiqueta">
           {labels.map((label) => (
@@ -426,7 +438,8 @@ export function MuralPage() {
       {cardsStatus === 'ready' && visibleCards.length > 0 && (
         <div className={styles.cardsGrid}>
           {visibleCards.map((card) => (
-            <article key={card.id} className={styles.cardItem}>
+            <article key={card.id} className={styles.cardItem}
+              style={card.is_priority ? { borderColor: '#d98e04', borderWidth: 3 } : undefined}>
               <h2 className={styles.cardTitle}>{card.title}</h2>
               {card.body ? <p className={styles.cardBody}>{card.body}</p> : null}
               {card.type === 'link' && normalizeUrl(card.url ?? '') && (
@@ -469,14 +482,6 @@ export function MuralPage() {
                   disabled={busy}
                 >
                   {card.is_priority ? '★ Prioridade' : '☆ Prioridade'}
-                </button>
-                <button
-                  type="button"
-                  className={styles.secondaryButton}
-                  onClick={() => void handleState(card, (db) => setPinned(db, card.id, !card.is_pinned), card.is_pinned ? 'Cartão desafixado.' : 'Cartão fixado.')}
-                  disabled={busy}
-                >
-                  {card.is_pinned ? 'Desafixar' : 'Fixar'}
                 </button>
                 <button
                   type="button"

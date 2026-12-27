@@ -60,10 +60,22 @@ Conferir o remoto com: `npx supabase@3.6.0 migration list --remote=pkqhhrguvmvus
 | `20261229120000_labels` | `labels`, `card_labels`, extensão `unaccent`, RLS, publicação, upload de etiquetas |
 | `20261230120000_remove_card_color` | Remove `cards.color` |
 | `20261231120000_comments` | `comments`, atividade `commented`, upload de comentários |
+| `20270101120000_merge_pin_into_priority` | Fixados viram Prioridade |
 
-Aplicadas e confirmadas pelo usuário até `20261228120000`. Até `20261230120000` aplicadas; `20261231120000` entregue, ainda não aplicada.
+Aplicadas e confirmadas pelo usuário até `20261228120000`. Até `20261231120000` aplicadas; `20270101120000` entregue, ainda não aplicada.
 
 Edge Function: `upload-crud` v1 (não muda ao ampliar a RPC). Sync Streams publicadas: `spaces`, `space_members`, `cards`, `card_list_items`, `labels`, `card_labels` (`comments` a publicar; arquivo de referência: `supabase/powersync/revocation_poc_streams.yaml`).
+
+### Decisões de 27/12/2026: Prioridade e Entrada
+**Prioridade (implementado, falta validar):** substitui "Fixar" e a seção Prioridades; fica no topo do Mural, com destaque e filtro "Só prioridades".
+
+**Próximas entregas (decidido, não implementado):** 1) nome de usuário (pedido no cadastro, editável em Ajustes; contas antigas informam ao abrir); 2) Entrada.
+
+**Entrada:** seção própria na barra, com badge numerado (conta só avisos dos outros). Em Ajustes, "Comportamento da Entrada":
+- "Mostrar as últimas atualizações" (padrão, 7 dias; opções 1, 7, 30): histórico com todas as alterações, destacando as novas dos outros.
+- "Mostrar somente as novidades": só o não visto dos outros; somem ao sair da tela; vazio mostra "Nada novo por aqui" e botões para criar cartões.
+
+Deixa de ser novo ao abrir a Entrada; vale para a conta, em todos os aparelhos. Eventos: Prioridade marcada/removida; etiqueta criada/editada/excluída; cartão criado/editado/comentado/arquivado/excluído/restaurado/desarquivado. Marcar item de lista não avisa; acrescentar item é edição. Edições da mesma pessoa no mesmo cartão em 30 min viram uma linha (inclui etiquetas do cartão); comentário, Prioridade, arquivar e excluir têm linha própria. Tocar no aviso leva ao cartão (ou Arquivo/Lixeira).
 
 ## 4. Onde o código se afasta da especificação / decisões antigas
 

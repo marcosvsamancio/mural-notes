@@ -40,18 +40,6 @@ export async function restoreCard(db: CardDatabase, id: string): Promise<void> {
   )
 }
 
-export async function setPinned(
-  db: CardDatabase,
-  id: string,
-  pinned: boolean,
-): Promise<void> {
-  await db.execute('UPDATE cards SET is_pinned = ?, updated_at = ? WHERE id = ?', [
-    pinned ? 1 : 0,
-    new Date().toISOString(),
-    id,
-  ])
-}
-
 export async function setPriority(
   db: CardDatabase,
   id: string,

@@ -4,19 +4,12 @@ import { SpaceSwitcher } from '../spaces/SpaceSwitcher'
 import {
   ArchiveIcon,
   MuralIcon,
-  PrioritiesIcon,
   SettingsIcon,
 } from '../ui/icons'
 import styles from './AppShell.module.css'
 
 const navigationItems = [
   { to: '/', label: 'Mural', icon: MuralIcon, end: true },
-  {
-    to: '/prioridades',
-    label: 'Prioridades',
-    icon: PrioritiesIcon,
-    end: false,
-  },
   { to: '/arquivo', label: 'Arquivo', icon: ArchiveIcon, end: false },
   { to: '/ajustes', label: 'Ajustes', icon: SettingsIcon, end: false },
 ] as const
