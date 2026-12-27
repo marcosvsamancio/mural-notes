@@ -168,3 +168,8 @@ Testes: harness tools/validation/fatia-b/ (65 asserções sequenciais + C1–C6 
 ## Nome de usuário (27/12/2026)
 - `profiles` não passa pelo PowerSync: RPCs `list_profiles`/`set_display_name`, com cópia em `localStorage` para leitura offline. Alterar o nome exige conexão.
 - O nome do cadastro vai em `user_metadata.display_name` e é gravado no primeiro acesso (sem gatilho em `auth.users`, para nunca bloquear cadastro).
+
+## Entrada (27/12/2026)
+- `space_events` é gerado por gatilhos; o autor vem de `mural.actor` (envio) ou `auth.uid()`.
+- **Armadilha:** `upload_crud_transaction` agora é um invólucro. Alterações de regras vão em `upload_crud_transaction_apply`; não recriar o nome antigo com o corpo completo.
+- "Visto até" é por conta (RPCs `inbox_seen_at`/`mark_inbox_seen`), com cópia local. Eventos com mais de 90 dias são apagados. Comportamento (modo e período) fica no `localStorage` do aparelho.

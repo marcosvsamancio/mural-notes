@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/auth-context'
 import { MyInvites } from '../spaces/MyInvites'
@@ -40,7 +41,9 @@ export function MuralPage() {
   const [cardsStatus, setCardsStatus] = useState<'loading' | 'ready' | 'error'>(
     'loading',
   )
-  const [formOpen, setFormOpen] = useState(false)
+  const location = useLocation()
+  const createKind = (location.state as { create?: 'text' | 'list' | 'link' } | null)?.create
+  const [formOpen, setFormOpen] = useState(!!createKind)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
@@ -49,7 +52,7 @@ export function MuralPage() {
   const [busy, setBusy] = useState(false)
   const [queueCount, setQueueCount] = useState<number | null>(null)
 
-  const [kind, setKind] = useState<'text' | 'list' | 'link'>('text')
+  const [kind, setKind] = useState<'text' | 'list' | 'link'>(createKind ?? 'text')
   const [url, setUrl] = useState('')
   const [search, setSearch] = useState('')
   const [labelFilter, setLabelFilter] = useState<string | null>(null)
@@ -252,6 +255,12 @@ export function MuralPage() {
   const activeCards = cards.filter((c) => (c.state ?? 'active') === 'active')
   const { labels, links } = useLabels(spaceId)
   const activeFilter = labels.some((l) => l.id === labelFilter) ? labelFilter : null
+  // Vindo da Entrada: rola até o cartão tocado.
+  useEffect(() => {
+    if (cardsStatus === 'ready' && location.hash) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView?.({ block: 'center' })
+    }
+  }, [cardsStatus, location.hash])
   const hasPriority = activeCards.some((c) => c.is_priority)
   const priorityFilter = onlyPriority && hasPriority
   const visibleCards = filterCards(activeCards, search).filter((c) => !priorityFilter || c.is_priority).filter(
@@ -438,7 +447,7 @@ export function MuralPage() {
       {cardsStatus === 'ready' && visibleCards.length > 0 && (
         <div className={styles.cardsGrid}>
           {visibleCards.map((card) => (
-            <article key={card.id} className={styles.cardItem}
+            <article key={card.id} id={`cartao-${card.id}`} className={styles.cardItem}
               style={card.is_priority ? { borderColor: '#d98e04', borderWidth: 3 } : undefined}>
               <h2 className={styles.cardTitle}>{card.title}</h2>
               {card.body ? <p className={styles.cardBody}>{card.body}</p> : null}

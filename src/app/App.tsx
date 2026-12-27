@@ -11,6 +11,7 @@ import { ArchivePage } from '../pages/ArchivePage'
 import { AuthPage } from '../pages/AuthPage'
 import { MuralPage } from '../pages/MuralPage'
 import { PersistenceDiagnosticsPage } from '../persistence-poc/PersistenceDiagnosticsPage'
+import { InboxPage } from '../pages/InboxPage'
 import { SettingsPage } from '../pages/SettingsPage'
 
 interface AppProps {
@@ -32,6 +33,7 @@ export function App({ supabaseClient, powerSyncService }: AppProps) {
               <Route element={<AppShell />}>
                 <Route index element={<MuralPage />} />
                 <Route path="prioridades" element={<Navigate to="/" replace />} />
+                <Route path="entrada" element={<InboxPage />} />
                 <Route path="arquivo" element={<ArchivePage />} />
                 <Route path="ajustes" element={<SettingsPage />} />
                 <Route path="convite/:token" element={<InvitePage />} />

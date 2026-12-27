@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createMockSession } from '../test/mockSupabaseClient'
 import { createSpacesHarness, makeSpace } from '../test/spacesTestHarness'
 import type { CardRow } from '../sync/schema'
+import { MemoryRouter } from 'react-router-dom'
 import { MuralPage } from './MuralPage'
 
 const SPACE_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
@@ -45,7 +46,7 @@ describe('MuralPage', () => {
       },
     )
     void fakeFactory
-    renderWithSpaces(<MuralPage />)
+    renderWithSpaces(<MemoryRouter><MuralPage /></MemoryRouter>)
 
     expect(await screen.findByText('Cartão existente')).toBeInTheDocument()
     expect(screen.getAllByText('corpo existente').length).toBeGreaterThan(0)
@@ -57,7 +58,7 @@ describe('MuralPage', () => {
       { initialSession: createMockSession() },
       { spacesByUser: { 'user-1': [makeSpace(SPACE_ID, 'Espaço A')] } },
     )
-    renderWithSpaces(<MuralPage />)
+    renderWithSpaces(<MemoryRouter><MuralPage /></MemoryRouter>)
 
     fireEvent.click(await screen.findByRole('button', { name: 'Novo cartão' }))
     fireEvent.change(screen.getByLabelText('Título'), {
@@ -87,7 +88,7 @@ describe('MuralPage', () => {
       { initialSession: createMockSession() },
       { spacesByUser: { 'user-1': [makeSpace(SPACE_ID, 'Espaço A')] } },
     )
-    renderWithSpaces(<MuralPage />)
+    renderWithSpaces(<MemoryRouter><MuralPage /></MemoryRouter>)
 
     fireEvent.click(await screen.findByRole('button', { name: 'Novo cartão' }))
     fireEvent.click(screen.getByRole('button', { name: 'Criar cartão' }))
@@ -109,7 +110,7 @@ describe('MuralPage', () => {
         cardsBySpace: { [SPACE_ID]: [makeCard()] },
       },
     )
-    renderWithSpaces(<MuralPage />)
+    renderWithSpaces(<MemoryRouter><MuralPage /></MemoryRouter>)
     expect(await screen.findByText('Cartão existente')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Editar' }))

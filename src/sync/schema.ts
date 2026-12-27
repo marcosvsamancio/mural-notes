@@ -115,6 +115,13 @@ const comments = new Table(
   { trackPrevious: { columns: ['space_id'] }, indexes: { comments_card_idx: ['card_id'] } },
 )
 
+// Somente leitura: eventos gerados pelo servidor.
+const spaceEvents = new Table(
+  { space_id: column.text, actor_id: column.text, kind: column.text, card_id: column.text,
+    label_id: column.text, title: column.text, created_at: column.text },
+  { indexes: { space_events_space_idx: ['space_id'] } },
+)
+
 const uploadQuarantine = new Table(
   {
     operation_id: column.text,
@@ -158,6 +165,7 @@ export const syncSchema = new Schema({
   labels,
   card_labels: cardLabels,
   comments,
+  space_events: spaceEvents,
   upload_quarantine: uploadQuarantine,
   upload_rejection_records: uploadRejectionRecords,
 })

@@ -117,3 +117,11 @@ streams:
       SELECT *
       FROM comments
       WHERE space_id IN (SELECT space_id FROM authorized_spaces)
+
+  # Eventos da Entrada.
+  space_events:
+    auto_subscribe: true
+    query: |
+      SELECT *
+      FROM space_events
+      WHERE space_id IN (SELECT space_id FROM authorized_spaces)

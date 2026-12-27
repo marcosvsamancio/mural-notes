@@ -71,7 +71,7 @@ describe('App', () => {
     ).toHaveAttribute('href', '/')
   })
 
-  it('exibe o Mural e as três áreas na navegação principal', async () => {
+  it('exibe o Mural e as quatro áreas na navegação principal', async () => {
     renderApp()
 
     expect(
@@ -82,7 +82,7 @@ describe('App', () => {
       name: 'Navegação principal',
     })
 
-    expect(within(navigation).getAllByRole('link')).toHaveLength(3)
+    expect(within(navigation).getAllByRole('link')).toHaveLength(4)
     expect(
       within(navigation).getByRole('link', { name: 'Mural' }),
     ).toHaveAttribute('aria-current', 'page')
@@ -94,7 +94,7 @@ describe('App', () => {
     ).toBeInTheDocument()
   })
 
-  it('navega entre as três áreas', async () => {
+  it('navega entre as quatro áreas', async () => {
     const user = userEvent.setup()
     renderApp()
 

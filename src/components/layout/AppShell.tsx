@@ -1,21 +1,25 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { SyncStatusIndicator } from '../sync/SyncStatusIndicator'
+import { useInbox } from '../../inbox/useInbox'
 import { NameForm } from '../../profiles/NameForm'
 import { SpaceSwitcher } from '../spaces/SpaceSwitcher'
 import {
   ArchiveIcon,
   MuralIcon,
   SettingsIcon,
+  PrioritiesIcon,
 } from '../ui/icons'
 import styles from './AppShell.module.css'
 
 const navigationItems = [
   { to: '/', label: 'Mural', icon: MuralIcon, end: true },
+  { to: '/entrada', label: 'Entrada', icon: PrioritiesIcon, end: false },
   { to: '/arquivo', label: 'Arquivo', icon: ArchiveIcon, end: false },
   { to: '/ajustes', label: 'Ajustes', icon: SettingsIcon, end: false },
 ] as const
 
 export function AppShell() {
+  const { unread } = useInbox()
   return (
     <div className={styles.shell}>
       <a className={styles.skipLink} href="#conteudo">
@@ -74,7 +78,12 @@ export function AppShell() {
               }
             >
               <Icon className={styles.navIcon} />
-              <span>{label}</span>
+              <span>
+                {label}
+                {to === '/entrada' && unread > 0 && (
+                  <strong aria-label={`, ${unread} avisos novos`}> ({unread > 99 ? '99+' : unread})</strong>
+                )}
+              </span>
             </NavLink>
           ))}
         </div>

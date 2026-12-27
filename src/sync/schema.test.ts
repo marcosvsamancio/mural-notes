@@ -9,6 +9,7 @@ describe('syncSchema', () => {
       'cards',
       'comments',
       'labels',
+      'space_events',
       'space_members',
       'spaces',
       'upload_quarantine',

@@ -4,6 +4,7 @@ import { useAuth } from '../auth/auth-context'
 import { EmptyState } from '../components/ui/EmptyState'
 import { SettingsIcon } from '../components/ui/icons'
 import { LabelsSection } from '../labels/labels'
+import { InboxModeSetting } from '../inbox/InboxModeSetting'
 import { NameForm } from '../profiles/NameForm'
 import { SpacesSection } from '../spaces/SpacesSection'
 import { useSync } from '../sync/sync-context'
@@ -60,6 +61,8 @@ export function SettingsPage() {
       />
 
       <NameForm />
+
+      <InboxModeSetting />
 
       <SpacesSection />
 
