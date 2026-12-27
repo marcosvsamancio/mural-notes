@@ -157,3 +157,10 @@ Testes: harness tools/validation/fatia-b/ (65 asserções sequenciais + C1–C6 
 8. Navegador isola dados por **origem (endereço + porta)**: dois apps em `localhost:5173` compartilham armazenamento e service worker. O Mural usa a porta 5180 no desenvolvimento.
 9. `supabase db push` no CLI 3.x sem `--remote=<ref>` mira o banco **local**.
 10. Dois agentes/pessoas editando o projeto ao mesmo tempo geram divergência (aconteceu com as migrations de listas): um editor por vez, sempre `git commit` antes de aplicar um zip.
+
+## Etiquetas — banco (27/12/2026)
+- Nome: o servidor tira espaços sobrando e compara com `unaccent` + `lower`. Duplicata **não é recusada**: ganha sufixo " (2)" (decisão do usuário), cortando o nome para caber em 60.
+- `position`: definida pelo servidor na criação (fim da lista), com a linha do espaço travada; reordenar = PATCH de `position`. Sem UNIQUE em `position` (ordenar por `position`, depois nome), para reordenação offline nunca ser recusada.
+- Vínculo repetido é aceito sem efeito. DELETE de `card_labels` remove por `id` ou pelo par cartão+etiqueta: o app precisa de `trackPrevious: ['space_id','card_id','label_id']` (em `labels`, só `space_id`).
+- Vínculo a etiqueta já excluída é ignorado sem rejeitar a transação (o cartão criado offline não se perde).
+- Etiquetar não gera `card_activity` nem muda `last_activity_at`.

@@ -93,3 +93,19 @@ streams:
       SELECT *
       FROM card_list_items
       WHERE space_id IN (SELECT space_id FROM authorized_spaces)
+
+  # Etiquetas dos espaços autorizados.
+  labels:
+    auto_subscribe: true
+    query: |
+      SELECT *
+      FROM labels
+      WHERE space_id IN (SELECT space_id FROM authorized_spaces)
+
+  # Vínculos cartão × etiqueta.
+  card_labels:
+    auto_subscribe: true
+    query: |
+      SELECT *
+      FROM card_labels
+      WHERE space_id IN (SELECT space_id FROM authorized_spaces)

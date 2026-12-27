@@ -1,6 +1,6 @@
 # Estado e roteiro — Mural Compartilhado
 
-**Última atualização:** 26/12/2026
+**Última atualização:** 27/12/2026
 **Substitui:** `STATUS_IMPLEMENTACAO.md`, `CONTEXTO_MESTRE_MURAL_COMPARTILHADO.md` e `PLANO_EXPANSAO_CARTOES_TAREFA_8_3.md`.
 **Regra de ouro:** distinguir sempre *decidido*, *implementado*, *validado* e *pendente*. Nada é "implementado" só porque existe uma migration; nada é "validado" só por revisão estática. Quando este documento divergir do código ou do banco, vale o código e o banco — e este documento deve ser corrigido no mesmo dia.
 
@@ -27,11 +27,11 @@ Suíte de testes no último registro: **322 testes** (Vitest) + suítes SQL em `
 | Fixar, Prioridade, Arquivar | Implementado | Prioridades: aba lista os cartões marcados. Ordem do Mural: fixados primeiro, depois atividade recente. |
 | Lixeira | Implementado | "Excluir" move para a Lixeira; restaurar; excluir de vez (só de dentro). Limpeza automática diária (pg_cron, 03:17 UTC) após 30 dias; arquivados nunca expiram. |
 | Busca | Implementado | Só no espaço atual, sem acentos/caixa, título/texto/link/observação/itens; **sem filtros por tipo/etiqueta/estado**. |
-| Etiquetas e cores | **Não implementado** | Próxima entrega (ver §5). |
+| Etiquetas e cores | **Só o banco** | Migration e testes SQL prontos (`20261229120000_labels`); falta o app (telas, schema local, streams no painel). Cor do cartão sem uso. |
 | Entrada (acontecimentos de outros participantes) | **Não implementado** | Ver §5. O servidor já grava `card_activity` (`created`/`updated`) para cartões, sem leitura no cliente. |
 | Convites por e-mail (sem envio de e-mail) | Validado em teste manual | O convidado, com e-mail confirmado igual ao convidado, vê o convite ao entrar e aceita; vale 7 dias. |
-| Convite por link | Implementado | Uso único, 7 dias, até 5 ativos por espaço; token mostrado uma vez; exige conta com e-mail confirmado. **Confirmar aplicação da migration `20261228120000`** (§3). |
-| Remover participante | Implementado | Só o criador. **Confirmar aplicação da migration `20261227120000`** (§3). Transferência de posse: **fora de prioridade** (decisão do usuário). |
+| Convite por link | Implementado | Uso único, 7 dias, até 5 ativos por espaço; token mostrado uma vez; exige conta com e-mail confirmado. Migration aplicada. |
+| Remover participante | Implementado | Só o criador. Migration aplicada. Transferência de posse: **fora de prioridade** (decisão do usuário). |
 | PWA instalável + interface offline | Validado | `vite-plugin-pwa` (autoUpdate); ícones provisórios; precache de ~9 MB (variantes do SQLite wasm). |
 | Offline com login vencido | Implementado | Sem rede, o app abre com a sessão guardada (modo local), cria/edita localmente e renova o login quando a rede volta (tenta a cada 20 s e no evento `online`). Envios continuam exigindo login válido. |
 | Quarentena e rejeições (Ajustes) | Validado | `src/sync/UploadProblemsSection.tsx`. |
@@ -57,8 +57,9 @@ Conferir o remoto com: `npx supabase@3.6.0 migration list --remote=pkqhhrguvmvus
 | `20261226120000_trash_purge` | `space_settings` (retenção 1–365 dias, padrão 30), `purge_expired_trash()` e agendamento pg_cron |
 | `20261227120000_remove_space_member` | `remove_space_member` (só o criador) |
 | `20261228120000_space_link_invites` | Convite por link (tabela privada + RPCs) |
+| `20261229120000_labels` | `labels`, `card_labels`, extensão `unaccent`, RLS, publicação, upload de etiquetas |
 
-Aplicadas e confirmadas pelo usuário até `20261226120000`. As duas últimas foram **entregues**; confirmar com `migration list` antes de assumir.
+Aplicadas e confirmadas pelo usuário até `20261228120000`. A `20261229120000` foi **entregue**, ainda não aplicada.
 
 Edge Function: `upload-crud` v1 (não muda ao ampliar a RPC). Sync Streams publicadas: `spaces`, `space_members`, `cards`, `card_list_items` (arquivo de referência: `supabase/powersync/revocation_poc_streams.yaml`).
 
@@ -83,7 +84,7 @@ A especificação (`ESPECIFICACAO_TECNICA_CONSOLIDADA.md` v1.1.0) continua sendo
 
 Ordem definida pelo usuário: **(1) Etiquetas → (2) Caixa de entrada (Entrada)**; o **design novo** do app está em preparação pelo usuário e será tratado depois (a interface atual segue o design existente). Convite por link foi entregue; transferência de posse está adiada.
 
-### 5.1 Etiquetas (próxima)
+### 5.1 Etiquetas (banco entregue; falta o app)
 - Decidido na especificação: etiquetas por espaço; criar/renomear/colorir/reordenar/excluir por qualquer membro; excluir remove associações, não cartões; nomes únicos por espaço ignorando caixa e acentos; filtro por etiqueta na busca; limite do nome: 60; cor `#RRGGBB`.
 - **A decidir antes de construir:** algoritmo de normalização do nome (recomendação do experimento 7.8: servidor como autoridade — `trim` + colapso de espaços + `unaccent` + `lower`; o cliente só pré-visualiza; **verificar se a extensão `unaccent` está disponível no Supabase** e documentar que `ß→ss`, `æ→ae` e `œ→oe` contam como duplicata) e a serialização de `labels.position` (travar a linha do espaço, caso O1).
 - Trabalho: migrations `labels` + `card_labels` (FK composta, sem UPDATE em `card_labels`), ampliar a RPC de upload (tombstone `labels` já existe no CHECK), publicação + streams (`labels`, `card_labels`) **no painel do PowerSync**, schema local com `trackPrevious: ['space_id']`, tela de gestão em Ajustes, seletor no formulário do cartão, filtro no Mural, testes SQL (duplicata por acento/caixa, exclusão com vínculos offline, posição concorrente).
