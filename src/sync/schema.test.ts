@@ -7,6 +7,7 @@ describe('syncSchema', () => {
       'card_labels',
       'card_list_items',
       'cards',
+      'comments',
       'labels',
       'space_members',
       'spaces',

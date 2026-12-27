@@ -110,6 +110,11 @@ const cardLabels = new Table(
   },
 )
 
+const comments = new Table(
+  { card_id: column.text, space_id: column.text, author_id: column.text, body: column.text, created_at: column.text },
+  { trackPrevious: { columns: ['space_id'] }, indexes: { comments_card_idx: ['card_id'] } },
+)
+
 const uploadQuarantine = new Table(
   {
     operation_id: column.text,
@@ -152,6 +157,7 @@ export const syncSchema = new Schema({
   card_list_items: cardListItems,
   labels,
   card_labels: cardLabels,
+  comments,
   upload_quarantine: uploadQuarantine,
   upload_rejection_records: uploadRejectionRecords,
 })

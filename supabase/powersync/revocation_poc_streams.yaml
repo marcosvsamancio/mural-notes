@@ -109,3 +109,11 @@ streams:
       SELECT *
       FROM card_labels
       WHERE space_id IN (SELECT space_id FROM authorized_spaces)
+
+  # Comentários dos espaços autorizados.
+  comments:
+    auto_subscribe: true
+    query: |
+      SELECT *
+      FROM comments
+      WHERE space_id IN (SELECT space_id FROM authorized_spaces)

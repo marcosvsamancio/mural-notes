@@ -23,7 +23,7 @@ Suíte de testes no último registro: **322 testes** (Vitest) + suítes SQL em `
 | Cartão Lista (itens: criar, editar, marcar, remover, reordenar) | Validado | Reordenar: arrastar pela alça (mouse), segurar ~0,3 s (toque), teclado. Item **não** sobe o cartão na ordem. |
 | Cartão Link | Implementado | Um link por cartão (`cards.url` + `cards.link_description`), só `http/https`. Sem prévia, sem provedor. |
 | Cartão Evento | **Não implementado** | Depende de `card_events` (spec §2.9) e de editar o fuso do espaço. |
-| Comentários | **Não implementado** | Spec §2.12. |
+| Comentários | Implementado | No cartão do Mural; só o autor exclui. Autor aparece como "Você"/"Outra pessoa" (sem `profiles`). Não testado no navegador. |
 | Fixar, Prioridade, Arquivar | Implementado | Prioridades: aba lista os cartões marcados. Ordem do Mural: fixados primeiro, depois atividade recente. |
 | Lixeira | Implementado | "Excluir" move para a Lixeira; restaurar; excluir de vez (só de dentro). Limpeza automática diária (pg_cron, 03:17 UTC) após 30 dias; arquivados nunca expiram. |
 | Busca | Implementado | Só no espaço atual, sem acentos/caixa, título/texto/link/observação/itens; **sem filtros por tipo/etiqueta/estado**. |
@@ -59,10 +59,11 @@ Conferir o remoto com: `npx supabase@3.6.0 migration list --remote=pkqhhrguvmvus
 | `20261228120000_space_link_invites` | Convite por link (tabela privada + RPCs) |
 | `20261229120000_labels` | `labels`, `card_labels`, extensão `unaccent`, RLS, publicação, upload de etiquetas |
 | `20261230120000_remove_card_color` | Remove `cards.color` |
+| `20261231120000_comments` | `comments`, atividade `commented`, upload de comentários |
 
-Aplicadas e confirmadas pelo usuário até `20261228120000`. `20261229120000` aplicada e testada; `20261230120000` entregue, ainda não aplicada.
+Aplicadas e confirmadas pelo usuário até `20261228120000`. Até `20261230120000` aplicadas; `20261231120000` entregue, ainda não aplicada.
 
-Edge Function: `upload-crud` v1 (não muda ao ampliar a RPC). Sync Streams publicadas: `spaces`, `space_members`, `cards`, `card_list_items`, `labels`, `card_labels` (as duas últimas a publicar; arquivo de referência: `supabase/powersync/revocation_poc_streams.yaml`).
+Edge Function: `upload-crud` v1 (não muda ao ampliar a RPC). Sync Streams publicadas: `spaces`, `space_members`, `cards`, `card_list_items`, `labels`, `card_labels` (`comments` a publicar; arquivo de referência: `supabase/powersync/revocation_poc_streams.yaml`).
 
 ## 4. Onde o código se afasta da especificação / decisões antigas
 
@@ -97,7 +98,7 @@ Ordem definida pelo usuário: **(1) Etiquetas → (2) Caixa de entrada (Entrada)
 - Trabalho: completar `card_activity` (`comment_id`, FK quádrupla), `user_activity_state` (privilégio de coluna em `seen_at`, RLS por usuário), streams por espaço e por usuário, tela, contador.
 
 ### 5.3 Demais pendências (sem ordem fixada)
-- Comentários; cartão Evento + edição do fuso do espaço.
+- Cartão Evento + edição do fuso do espaço.
 - Tela de configurações do espaço (nome, fuso, retenção da Lixeira) e RPC correspondente.
 - Remoção definitiva por RPC (`delete_card_permanently`, `empty_trash`, `delete_space`) e ação "Esvaziar Lixeira".
 - Purga de convites terminais após 30 dias (decisão 7.7; **não implementada**).

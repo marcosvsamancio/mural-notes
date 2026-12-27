@@ -15,6 +15,7 @@ import {
 } from '../cards/cardMutations'
 import { archiveCard, setPinned, setPriority, trashCard } from '../cards/cardState'
 import { CardLabels, LabelName, useLabels } from '../labels/labels'
+import { Comments } from '../comments/Comments'
 import { filterCards } from '../cards/cardSearch'
 import { fetchCardsForSpace, watchCardsForSpace } from '../cards/cardsQuery'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -445,6 +446,7 @@ export function MuralPage() {
                 <ListItems database={database} cardId={card.id} spaceId={card.space_id ?? ''} />
               )}
               <CardLabels cardId={card.id} spaceId={card.space_id} labels={labels} links={links} />
+              <Comments cardId={card.id} spaceId={card.space_id} />
               <div className={styles.cardActions}>
                 <button
                   type="button"
