@@ -85,6 +85,7 @@ describe('AuthPage', () => {
 
     await awaitAuthReady()
     await user.click(screen.getByRole('tab', { name: 'Criar conta' }))
+    await user.type(screen.getByLabelText('Nome'), 'Ana')
     await fillCredentials(user)
     await user.click(screen.getByRole('button', { name: 'Criar conta' }))
 
@@ -99,6 +100,7 @@ describe('AuthPage', () => {
 
     await awaitAuthReady()
     await user.click(screen.getByRole('tab', { name: 'Criar conta' }))
+    await user.type(screen.getByLabelText('Nome'), 'Ana')
     await fillCredentials(user)
     await user.click(screen.getByRole('button', { name: 'Criar conta' }))
 
@@ -119,6 +121,7 @@ describe('AuthPage', () => {
 
     await awaitAuthReady()
     await user.click(screen.getByRole('tab', { name: 'Criar conta' }))
+    await user.type(screen.getByLabelText('Nome'), 'Ana')
     await fillCredentials(user, 'ana@exemplo.com', 'curta')
     await user.click(screen.getByRole('button', { name: 'Criar conta' }))
 

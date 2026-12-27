@@ -164,3 +164,7 @@ Testes: harness tools/validation/fatia-b/ (65 asserções sequenciais + C1–C6 
 - Vínculo repetido é aceito sem efeito. DELETE de `card_labels` remove por `id` ou pelo par cartão+etiqueta: o app precisa de `trackPrevious: ['space_id','card_id','label_id']` (em `labels`, só `space_id`).
 - Vínculo a etiqueta já excluída é ignorado sem rejeitar a transação (o cartão criado offline não se perde).
 - Etiquetar não gera `card_activity` nem muda `last_activity_at`.
+
+## Nome de usuário (27/12/2026)
+- `profiles` não passa pelo PowerSync: RPCs `list_profiles`/`set_display_name`, com cópia em `localStorage` para leitura offline. Alterar o nome exige conexão.
+- O nome do cadastro vai em `user_metadata.display_name` e é gravado no primeiro acesso (sem gatilho em `auth.users`, para nunca bloquear cadastro).

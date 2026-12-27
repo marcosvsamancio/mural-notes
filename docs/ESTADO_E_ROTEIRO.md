@@ -61,15 +61,16 @@ Conferir o remoto com: `npx supabase@3.6.0 migration list --remote=pkqhhrguvmvus
 | `20261230120000_remove_card_color` | Remove `cards.color` |
 | `20261231120000_comments` | `comments`, atividade `commented`, upload de comentários |
 | `20270101120000_merge_pin_into_priority` | Fixados viram Prioridade |
+| `20270102120000_profiles` | Nome de usuário (`profiles` + RPCs) |
 
-Aplicadas e confirmadas pelo usuário até `20261228120000`. Até `20261231120000` aplicadas; `20270101120000` entregue, ainda não aplicada.
+Aplicadas e confirmadas pelo usuário até `20261228120000`. Até `20270101120000` aplicadas; `20270102120000` entregue, ainda não aplicada.
 
 Edge Function: `upload-crud` v1 (não muda ao ampliar a RPC). Sync Streams publicadas: `spaces`, `space_members`, `cards`, `card_list_items`, `labels`, `card_labels` (`comments` a publicar; arquivo de referência: `supabase/powersync/revocation_poc_streams.yaml`).
 
 ### Decisões de 27/12/2026: Prioridade e Entrada
-**Prioridade (implementado, falta validar):** substitui "Fixar" e a seção Prioridades; fica no topo do Mural, com destaque e filtro "Só prioridades".
+**Prioridade (validado pelo usuário):** substitui "Fixar" e a seção Prioridades; fica no topo do Mural, com destaque e filtro "Só prioridades".
 
-**Próximas entregas (decidido, não implementado):** 1) nome de usuário (pedido no cadastro, editável em Ajustes; contas antigas informam ao abrir); 2) Entrada.
+**Próximas entregas (decidido, não implementado):** Entrada. Nome de usuário: implementado, falta validar.
 
 **Entrada:** seção própria na barra, com badge numerado (conta só avisos dos outros). Em Ajustes, "Comportamento da Entrada":
 - "Mostrar as últimas atualizações" (padrão, 7 dias; opções 1, 7, 30): histórico com todas as alterações, destacando as novas dos outros.

@@ -34,6 +34,7 @@ export function AuthPage() {
   const [mode, setMode] = useState<AuthMode>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [name, setName] = useState('')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [infoMessage, setInfoMessage] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -80,7 +81,7 @@ export function AuthPage() {
         }
         navigate(resolvePostAuthPath(location.state), { replace: true })
       } else {
-        const { error, needsEmailConfirmation } = await signUp(email, password)
+        const { error, needsEmailConfirmation } = await signUp(email, password, name)
         if (error) {
           setErrorMessage(error.message)
           return
@@ -150,6 +151,13 @@ export function AuthPage() {
         </div>
 
         <form className={styles.form} onSubmit={handleSubmit}>
+          {!isLogin && (
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="auth-name">Nome</label>
+              <input id="auth-name" className={styles.input} autoComplete="nickname" required maxLength={40}
+                value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+          )}
           <div className={styles.field}>
             <label className={styles.label} htmlFor="auth-email">
               E-mail

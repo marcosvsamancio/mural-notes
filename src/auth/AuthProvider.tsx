@@ -124,7 +124,7 @@ export function AuthProvider({ children, supabaseClient }: AuthProviderProps) {
   )
 
   const signUp = useCallback(
-    async (email: string, password: string): Promise<SignUpResult> => {
+    async (email: string, password: string, name?: string): Promise<SignUpResult> => {
       if (!client) {
         return {
           error: missingClientError(),
@@ -135,7 +135,11 @@ export function AuthProvider({ children, supabaseClient }: AuthProviderProps) {
       const {
         data: { user, session: newSession },
         error,
-      } = await client.auth.signUp({ email, password })
+      } = await client.auth.signUp({
+        email,
+        password,
+        ...(name ? { options: { data: { display_name: name.trim() } } } : {}),
+      })
 
       if (error) {
         return { error, needsEmailConfirmation: false, user: null }

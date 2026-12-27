@@ -28,7 +28,7 @@ export interface AuthContextValue {
   /** Mensagem clara quando as variáveis de ambiente do Supabase estão ausentes. */
   configError: string | null
   signIn: (email: string, password: string) => Promise<SignInResult>
-  signUp: (email: string, password: string) => Promise<SignUpResult>
+  signUp: (email: string, password: string, name?: string) => Promise<SignUpResult>
   signOut: () => Promise<SignOutResult>
 }
 

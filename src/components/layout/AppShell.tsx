@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { SyncStatusIndicator } from '../sync/SyncStatusIndicator'
+import { NameForm } from '../../profiles/NameForm'
 import { SpaceSwitcher } from '../spaces/SpaceSwitcher'
 import {
   ArchiveIcon,
@@ -55,6 +56,7 @@ export function AppShell() {
       </header>
 
       <main id="conteudo" className={styles.main} tabIndex={-1}>
+        <NameForm onlyWhenMissing />
         <Outlet />
       </main>
 

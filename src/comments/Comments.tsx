@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useAuth } from '../auth/auth-context'
+import { useProfiles } from '../profiles/profiles'
 import type { CardDatabase } from '../cards/cardMutations'
 import type { PowerSyncDatabaseLike } from '../sync/powerSyncDatabase'
 import { useSync } from '../sync/sync-context'
@@ -9,7 +9,7 @@ type Comment = { id: string; author_id: string; body: string; created_at: string
 
 export function Comments({ cardId, spaceId }: { cardId: string; spaceId: string }) {
   const database = useSync().service.getDatabase()
-  const userId = useAuth().user?.id
+  const { userId, names } = useProfiles()
   const [comments, setComments] = useState<Comment[]>([])
   const [text, setText] = useState('')
   const [error, setError] = useState(false)
@@ -54,7 +54,7 @@ export function Comments({ cardId, spaceId }: { cardId: string; spaceId: string 
       {comments.map((c) => (
         <div key={c.id}>
           <p className={styles.description}>
-            {c.author_id === userId ? 'Você' : 'Outra pessoa'} ·{' '}
+            {c.author_id === userId ? 'Você' : (names[c.author_id] ?? 'Outra pessoa')} ·{' '}
             {new Date(c.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
           </p>
           <p className={styles.cardBody}>{c.body}</p>
