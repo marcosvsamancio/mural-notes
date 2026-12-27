@@ -3,7 +3,7 @@
  *
  * Módulo ISOLADO: não é importado pelo fluxo real de sincronização, não ativa
  * nenhum uploader e não faz chamadas de rede. A hipótese validada na Tarefa
- * 7.9.1 (`docs/RELATORIO_IDENTIDADE_OPERACOES_TAREFA_7_9_1.md`) é:
+ * 7.9.1 (`docs/REGISTRO_TECNICO.md`, seção 7.9.1) é:
  *
  *   (user_id, powersync_client_id, lista ordenada de CrudEntry.clientId)
  *

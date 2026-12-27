@@ -11,4 +11,4 @@ bash run_all.sh --keep     # mantém para inspeção
 ```
 
 Saídas em `logs/`; resultados comparados de normalização em
-`normalization/comparison.md`. Relatório: `docs/RELATORIO_EXPERIMENTOS_POSTGRESQL_TAREFA_7_8.md`.
+`normalization/comparison.md`. Relatório: `docs/REGISTRO_TECNICO.md` (seção 7.8).

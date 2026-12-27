@@ -1,7 +1,10 @@
 # Especificação técnica consolidada --- Mural Compartilhado
 
--   **Status:** contrato relacional v1.0 especificado; **não implementado**
-    (exceto a POC de três tabelas indicada abaixo)
+> **Aviso (26/12/2026):** este é o contrato-alvo e não foi atualizado após 15/12/2026. O código atual se afasta dele em pontos listados em `ESTADO_E_ROTEIRO.md` §4 (link em colunas de `cards`, convites sem token, Lixeira com limpeza automática, entre outros). Em caso de dúvida sobre o que existe, vale o banco e o código.
+
+
+-   **Status:** contrato-alvo; **parcialmente implementado** (cartões, itens de lista,
+    estados, convites; ver `ESTADO_E_ROTEIRO.md` §2–§4)
 -   **Versão:** 1.1.0
 -   **Data:** 13/12/2026
 -   **Escopo:** 14 tabelas conceituais funcionais + 2 tabelas auxiliares
@@ -13,8 +16,8 @@
     (`spaces`, `space_members`, `cards`); o restante é contrato para a
     futura implementação.
 
-> Complementa `CONTEXTO_MESTRE_MURAL_COMPARTILHADO.md` e
-> `STATUS_IMPLEMENTACAO.md`. Em divergência, prevalecem as decisões mais
+> Complementa `ESTADO_E_ROTEIRO.md` (estado e divergências) e
+> `REGISTRO_TECNICO.md` (decisões e validações). Em divergência, prevalecem as decisões mais
 > recentes aprovadas.
 
 ## 1. Princípios e leitura deste contrato
@@ -49,14 +52,14 @@ no cliente e leitura download-only com seletor de espaços. Não
 implementados: as demais 11 tabelas do contrato, upload/escrita, convites,
 RPCs além de `create_space`, streams completas e a Entrada. Nada neste
 documento altera essas contagens reais. A análise da Tarefa 7.4
-(`docs/RELATORIO_ANALISE_SYNC_TOMBSTONES.md`) refinou e aprovou nesta
+(`docs/REGISTRO_TECNICO.md` (análise de tombstones)) refinou e aprovou nesta
 versão o desenho de `sync_tombstones` (Seções 2.16, 3.6, 4 e 5.2), ainda
 sem implementação nem validação no upload real do PowerSync.
 
 **Validação experimental (Tarefa 7.2) — resumo referenciado.** Os mecanismos
 `[REC-V1]` da v1.0.1 foram exercitados em PostgreSQL **16.16** descartável
 local (scripts em `tools/validation/postgres-v1.0.1/`, relatório completo em
-`docs/RELATORIO_VALIDACAO_POSTGRESQL_TAREFA_7_2.md`): **50 casos PASS**, um
+`docs/REGISTRO_TECNICO.md`, seção 7.2): **50 casos PASS**, um
 FAIL deliberado da ordenação ingênua de etiquetas (O1, demonstrando a
 necessidade de serialização), O3 com 5/5 PASS e O2 originalmente
 inconclusivo — resolvida por decisão de produto nesta v1.0.2 (Seção 2.12).
@@ -588,7 +591,7 @@ publicada e não sincronizada** pelo PowerSync.
 ### 2.16 `sync_tombstones` — auxiliar aprovada anti-ressurreição (backend only)
 
 Tabela auxiliar **aprovada** (1.0.3), desenhada na análise da Tarefa 7.4
-(`docs/RELATORIO_ANALISE_SYNC_TOMBSTONES.md`) e refinada nesta versão.
+(`docs/REGISTRO_TECNICO.md` (análise de tombstones)) e refinada nesta versão.
 Fora das 14 tabelas funcionais e das 13 sincronizadas; **não publicada e
 não sincronizada**. Marca, por entidade definitivamente excluída, a
 proibição de recriação por operações distintas (§4) — problema distinto
@@ -1160,7 +1163,7 @@ autorizáveis **[APROVADO]**.
     nem ressurreição; recibo pré-existente após revogação não devolve
     conteúdo; fila prossegue após `ENTITY_DELETED`; rollback de exclusão
     não deixa marca nem sumiço parcial. Ambientes e o que já foi validado
-    experimentalmente estão em `RELATORIO_ANALISE_SYNC_TOMBSTONES.md` §9 —
+    experimentalmente estão em `REGISTRO_TECNICO.md` (análise de tombstones) —
     os casos novos de lock/recibo-pós-revogação seguem **não executados**.
 -   **PowerSync:** cada usuário recebe só espaços autorizados (incl.
     `card_activity` deles e só o próprio `user_activity_state`); revogação
@@ -1187,7 +1190,7 @@ backend-only de idempotência (fora das 14 e das streams, §2.15);
 **`sync_tombstones` aprovada** como auxiliar backend-only
 anti-ressurreição (fora das 14 e das streams, §2.16) — problema distinto
 do resolvido pelos recibos, que ela não dispensa; **decisões da Tarefa
-7.7** (`RELATORIO_DECISOES_TAREFA_7_7.md`): dispensa adiada pós-MVP com
+7.7** (`REGISTRO_TECNICO.md`, seção 7.7): dispensa adiada pós-MVP com
 `dismissed_at` reservado, `card_activity` retida com o cartão/espaço,
 convites terminais purgados em 30 dias, recibos com retenção indefinida
 inicial, Lixeira 1–365 dias, `email`+`normalized_email` mantidos, cores

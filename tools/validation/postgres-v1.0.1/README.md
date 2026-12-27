@@ -29,4 +29,4 @@ porta host `127.0.0.1:55432`. Saídas ficam em `logs/`.
 - `sql/20_tests_concurrent.sh` — A4, A5, E1–E4, F5, O1 com sessões psql independentes.
 - `sql/30_o3_seen_at.sql` — O3: privilégios de coluna + RLS com papel `client_exp`.
 
-Resultados e análise: `docs/RELATORIO_VALIDACAO_POSTGRESQL_TAREFA_7_2.md`.
+Resultados e análise: `docs/REGISTRO_TECNICO.md` (seção 7.2).

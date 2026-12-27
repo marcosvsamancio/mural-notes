@@ -1,3 +1,14 @@
+AGENTS.md — Mural Compartilhado
+
+> **Documento de produto e de regras de trabalho.** O que existe hoje, o que falta e as divergências em relação a este texto estão em `docs/ESTADO_E_ROTEIRO.md`; o contrato técnico, em `docs/ESPECIFICACAO_TECNICA_CONSOLIDADA.md`; comandos e publicação, em `docs/OPERACAO.md`; decisões e armadilhas das tarefas anteriores, em `docs/REGISTRO_TECNICO.md`. Última revisão: 26/12/2026.
+>
+> **Atualizações posteriores que prevalecem sobre o texto abaixo** (decisões do usuário):
+> - Convites por e-mail **não enviam e-mail** nem usam token: o convidado, com conta de e-mail confirmado igual ao convidado, vê o convite ao entrar e o aceita (validade de 7 dias; só por RPC).
+> - Existe **convite por link** de uso único (7 dias, até 5 ativos por espaço, exige conta com e-mail confirmado). A exclusão de "convites por link público" na Seção 19 refere-se a links públicos reutilizáveis, que continuam fora do escopo.
+> - O cartão Link guarda **um** endereço por cartão (`cards.url`, `cards.link_description`); para vários links, usar cartão de texto.
+> - "Excluir" envia o cartão à Lixeira; a Lixeira é limpa automaticamente após 30 dias (arquivados não expiram).
+> - Transferência de posse do espaço: adiada, sem prioridade.
+> - Ambiente: o `Mural-teste` serve também ao uso real; não há projeto de produção por enquanto.
 
 AGENTS.md — Mural Compartilhado
 1. Visão geral
@@ -36,24 +47,7 @@ Tecnologias escolhidas:
     PWA para instalação e experiência de aplicativo.
     Sem Supabase Storage no MVP: não há armazenamento próprio de documentos ou imagens.
 
-Estado atual da implementação (13/12/2026):
-
-    @powersync/web está instalado e há uma POC local OPFS validada em Chrome Android.
-    Existe uma POC separada de revogação com backend simulado, usada para testar a lógica do cliente.
-    A POC integrada real foi executada em Supabase Cloud + PowerSync Cloud, no projeto descartável Mural-teste e instância Mural-POC / Development.
-    A POC real valida, no escopo de três tabelas (spaces, space_members, cards), JWT real do Supabase Auth, Sync Streams por associação, isolamento entre espaços e remoção dos dados replicados após revogação sincronizada.
-    A autenticação Supabase foi implementada no cliente React: singleton, sessão persistida pelo SDK, cadastro, login, logout, proteção de rotas e tratamento de confirmação de e-mail. O relatório da tarefa registra typecheck, lint, 64 testes e build aprovados; login/sessões reais foram exercitados na validação manual de 13/12/2026, mas cadastro/confirmação de e-mail e troca de conta em situações de sincronização ainda aguardam validação completa.
-    A integração do cliente PowerSync com a sessão Supabase foi implementada em modo download-only: schema local das três tabelas da POC, Authenticator baseado no JWT do Supabase, banco OPFS isolado por UUID de usuário, serviço singleton serializado, Provider React e indicador de sincronização. O relatório da Tarefa 2 registra typecheck, lint, 100 testes e build aprovados; essas validações automatizadas são mockadas/locais — o download real pelo PowerSync Cloud foi posteriormente validado em 13/12/2026 (Tarefa 4, abaixo).
-    A variável VITE_POWERSYNC_URL foi configurada no .env.local com a Instance URL correta da instância Mural-POC / Development. O primeiro teste real no PWA estabeleceu conexão e o indicador passou a exibir “Sincronizado”. Client Auth usa Supabase/JWKS com audience authenticated, conforme configuração apresentada no painel.
-    Logout e troca de conta implementam desconexão e limpeza do banco local anterior, mas a coordenação multi-abas e a limpeza em navegador/dispositivo real ainda aguardam validação completa em situações de sincronização. Não há escrita nem fila de mutações nesta etapa. (Registro histórico da etapa download-only de 12/12/2026; a fila de mutações e o uploader foram integrados depois, nas Tarefas 7.9.8–7.10.)
-    O schema definitivo ainda não foi implementado, nem as Sync Streams completas ou o endpoint de escrita do aplicativo. O contrato relacional v1.0 (docs/ESPECIFICACAO_TECNICA_CONSOLIDADA.md, versão 1.1.0) detalha as 14 tabelas conceituais funcionais e as auxiliares aprovadas `mutation_receipts` e `sync_tombstones`, já com as decisões da Tarefa 7.7 (retenções, limites, HMAC de convites, RPCs de exclusão, arquivado×lixeira) — tipos, nulabilidade, PKs/FKs/UNIQUEs/CHECKs, índices, exclusão/retenção, autorização/RLS, RPCs, upload/idempotência e Sync Streams por tabela — sem que isso constitua implementação: fora a POC, nada foi migrado. Contagem conceitual: as 12 tabelas do modelo anterior, acrescidas de 2 tabelas conceituais aprovadas para a Entrada (`card_activity` e `user_activity_state`), totalizam 14; as contagens reais de tabelas implementadas no Supabase e publicadas nas Sync Streams permanecem as 3 tabelas da POC.
-    A Tarefa 4 foi concluída e validada: consulta reativa de espaços implementada com `getAll` e `watchWithCallback` do `@powersync/web` 2.7.2; `SpacesProvider` e estado global do espaço selecionado implementados; `SpaceSwitcher` funcional; `MuralPage` identifica o espaço atual; diagnóstico local disponível apenas em desenvolvimento. Testes automatizados: 118 testes em 17 arquivos aprovados, além de typecheck, lint e build aprovados.
-    Validação manual real em 13/12/2026 — usuário A (UUID `46622739-7849-4ac8-938b-42292acbd320`): contagens no SQLite OPFS de `spaces: 2`, `space_members: 2` e `cards: 2`; espaços recebidos `POC - Compartilhado` e `POC - Privado A`; PowerSync em estado `synced`, `hasSynced = true`, os dois espaços apareceram no seletor e a alternância entre eles funcionou.
-    Validação manual real em 13/12/2026 — usuário B (UUID `4e24eff8-cd81-446a-af06-ed481865783f`): inicialmente B não era membro de nenhum espaço. Uma associação de teste ao espaço `POC - Compartilhado`, papel `member`, foi adicionada diretamente no Supabase `Mural-teste` por operação administrativa, sem implementar fluxo de convites; essa operação não é funcionalidade do aplicativo nem RPC de convite. Após a sincronização, contagens no SQLite OPFS de `spaces: 1`, `space_members: 2` e `cards: 1`; PowerSync em estado `synced` e `hasSynced = true`; B recebeu somente `POC - Compartilhado`, `POC - Privado A` não apareceu, o seletor atualizou automaticamente sem recarregar a página e o usuário A continuou com acesso aos dois espaços. Conclusão: isolamento por usuário e filtragem de espaços autorizados foram validados no PWA real.
-    Persistência local na validação de 13/12/2026: o navegador concedeu `navigator.storage.persist()`; OPFS estava ativo e acessível, com Web Worker disponível. A persistência após fechar e reabrir completamente o navegador ainda não foi declarada validada e continua pendente.
-    Pendências de validação que permaneciam à época (13/12/2026): fechar e reabrir o navegador e confirmar os dados; testar revogação de participação no PWA real; testar logout e troca de conta em situações de sincronização; testar comportamento com operações offline pendentes; testar criação e edição de dados com upload. (Desde então: persistência ao fechar/reabrir foi validada na 7.9.5 em Chrome desktop; criação/edição com upload foram validadas para a fatia `cards` nas Tarefas 7.9.8–7.10; revogação no PWA real e logout/troca em situações de sincronização seguem pendentes.) A POC de revogação no Sync Test não deve ser confundida com a validação completa desses fluxos no aplicativo.
-    Decisão aprovada (Tarefa 6): a Entrada será uma seção pessoal que apresenta acontecimentos dos espaços compartilhados — novos cartões, cartões editados e cartões com novos comentários — destacando ações de outros participantes, não as do próprio usuário. O modelo é `card_activity` (histórico compartilhado de acontecimentos) + `user_activity_state` (acompanhamento individual, sincronizado entre dispositivos do mesmo usuário). A proposta anterior `card_views` foi substituída por esse modelo e não permanece como alternativa vigente. As duas tabelas da Entrada estão aprovadas conceitualmente e detalhadas no contrato relacional v1.0, mas não implementadas nem migradas; permanecem pendentes a política de dispensa e os períodos de retenção; a idempotência via `mutation_receipts` e a proteção anti-ressurreição via `sync_tombstones` estão aprovadas (v1.0.2/v1.0.3), pendentes de integração/validação real no upload.
-    O relatório e os limites da POC real estão em docs/RELATORIO_POC_REVOGACAO_POWERSYNC.md; o estado operacional está em docs/STATUS_IMPLEMENTACAO.md.
+Estado da implementação: ver `docs/ESTADO_E_ROTEIRO.md` (funcionalidades, banco, divergências, roteiro). Evidências e decisões técnicas das validações: `docs/REGISTRO_TECNICO.md`.
 
 Integrações externas planejadas:
 
@@ -667,6 +661,9 @@ Testar especialmente:
     Escreva ou atualize testes para comportamentos importantes.
     Execute verificações pertinentes após as alterações.
     Antes de grandes mudanças, apresente um plano e aguarde aprovação.
+    Não criar relatórios por tarefa. Ao concluir uma entrega, atualizar apenas docs/ESTADO_E_ROTEIRO.md; decisões duradouras e armadilhas novas vão para docs/REGISTRO_TECNICO.md e mudanças de contrato para a especificação.
+    Distinguir sempre decidido, implementado, validado e pendente; não declarar algo validado só por revisão estática.
+    Um editor por vez no repositório; fazer git commit antes de aplicar qualquer pacote de alterações.
 
 18. Método de trabalho
 
@@ -736,18 +733,12 @@ Fora do escopo atual
     Gerenciamento complexo de projetos, subtarefas ou responsáveis.
     Eventos recorrentes e convites externos no primeiro estágio da integração com Calendar.
 
-19.1 Regras obrigatórias de execução com OpenCode
+19.1 Regras de execução
 
-Antes de solicitar qualquer tarefa ao OpenCode:
-
-    Atualizar este AGENTS.md com o estado, decisões, restrições e critérios de aceite relevantes para a tarefa.
-    Conferir a consistência com os documentos em docs/, especialmente CONTEXTO_MESTRE_MURAL_COMPARTILHADO.md, STATUS_IMPLEMENTACAO.md, RELATORIO_POC_REVOGACAO_POWERSYNC.md e ESPECIFICACAO_TECNICA_CONSOLIDADA.md.
-    Se houver divergência, resolvê-la explicitamente antes de delegar; não escolher silenciosamente uma versão antiga.
-    Preparar um prompt delimitado, com objetivo, arquivos/áreas permitidos, proibições, testes e resultado esperado.
-    Pedir ao OpenCode para não alterar serviços externos, infraestrutura, secrets ou produção, salvo autorização específica.
-    Revisar o diff e executar os testes apropriados antes de considerar a tarefa concluída.
-
-Tomar decisões técnicas convencionais, seguras e reversíveis sem interromper o usuário. Perguntar apenas quando houver impacto sensível em segurança, privacidade, custos, infraestrutura, perda de dados ou mudança substancial de produto. Não pedir aprovação para detalhes rotineiros de implementação.
+    Antes de implementar, conferir o estado real (git, migrations remotas, testes) e as seções relevantes deste arquivo e do ESTADO_E_ROTEIRO.md; em caso de divergência, resolvê-la explicitamente.
+    Tomar decisões técnicas convencionais, seguras e reversíveis sem interromper o usuário. Perguntar apenas quando houver impacto sensível em segurança, privacidade, custos, infraestrutura, perda de dados ou mudança substancial de produto.
+    Não alterar serviços externos, infraestrutura, segredos ou produção sem autorização específica; migrations só são aplicadas pelo usuário, depois de simuladas (db push --dry-run).
+    Entregar com testes e verificações (typecheck, lint, build e, para banco, testes SQL em PostgreSQL descartável) e dizer claramente o que não foi testado.
 
 19.2 Ambientes autorizados
 
@@ -758,122 +749,23 @@ Tomar decisões técnicas convencionais, seguras e reversíveis sem interromper 
     Development Tokens foram usados temporariamente na POC; não habilitar como mecanismo de autenticação do aplicativo. Desabilitar antes de produção.
     Nunca expor service_role, senha do banco, JWT secret, token de convite ou chave privada no cliente, em logs, commits ou documentação compartilhada.
 
-20. Decisões técnicas ainda pendentes
+20. Decisões técnicas em aberto
 
-As decisões de produto registradas nas demais seções são consideradas aprovadas. Esta lista contém somente questões que ainda exigem validação técnica ou escolha antes da etapa correspondente.
+As decisões de produto das demais seções são consideradas aprovadas. Pendências técnicas atuais (detalhes e ordem em docs/ESTADO_E_ROTEIRO.md, seção 5):
 
-    Forma de autorização da integração futura com Google Calendar: OAuth de uma conta designada ou service account.
-    Hospedagem do PowerSync Service: PowerSync Cloud está escolhida para desenvolvimento (Mural-POC / Development). Antes de produção, revisar limites, disponibilidade, região e custos; auto-hospedagem permanece alternativa futura, não bloqueia o desenvolvimento.
-    Interface definitiva de criação e edição de cartões: o contrato de upload foi validado por HTTP nas Tarefas 7.9.6–7.9.9 (migration `20261214210000` aplicada, Edge Function `upload-crud` v1 ativa no `Mural-teste`, matriz T01–T12 aprovada) e a integração ponta a ponta no PWA real foi validada na Tarefa 7.10 para a fatia `cards` (E01–E06 aprovados: criação/edição, offline→reconexão, quarentena multi-espaço, rejeição permanente, download por outro usuário e duas abas sem duplicação; ressalvas no relatório final da 7.10). A interface definitiva de cartões de texto foi implementada na Tarefa 8.2 (criar/editar/excluir pela API local do PowerSync, com a escrita também exercitada pelo mecanismo temporário DEV, que permanece para diagnóstico); demais tipos de cartão seguem pendentes das tabelas filhas. A escrita valida JWT, associação, autoria e invariantes no servidor; nunca usar service_role no cliente.
-    Implementação e validação real da expansão das Sync Streams além das três tabelas da POC (estratégia por tabela especificada no contrato relacional v1.0, incluindo `card_activity` por espaço e `user_activity_state` filtrado pelo usuário), com validação da remoção de dados e operações pendentes no cliente real. A POC de três tabelas já validou o princípio de autorização e revogação após sincronização; as contagens reais implementadas/publicadas seguem 3 até as expansões serem efetivamente implantadas.
-    Expansão dos tombstones às demais entidades: a estratégia está implementada e validada para `cards` na fatia do uploader (tombstone na exclusão definitiva + bloqueio de ressurreição, Tarefas 7.9.8–7.10); restam os demais tipos (`spaces`, `card_list_items`, `labels`, `comments`) e a proteção contra operações offline antigas nesses fluxos.
-    Política de confirmação de e-mail e recuperação de conta no ambiente Supabase; a autenticação inicial por e-mail e senha já está implementada no cliente.
-    Detalhes de aceitação de convites, visibilidade dos convites e normalização de e-mails.
-    Estratégia técnica de normalização de busca sem acentos, consistente entre cliente, SQLite e Postgres.
-    Estratégia de ordenação de itens de lista e etiquetas; a reordenação concorrente de uma lista deverá aplicar a última ordem completa processada pelo servidor.
-    Estratégia de PWA, cache e atualização segura da casca offline.
-    Migrações do schema local do PowerSync e comportamento em atualizações do aplicativo.
-    Envio de e-mails de convite em produção (SMTP próprio ou serviço externo).
-    Agendamento e execução segura da limpeza automática da Lixeira no backend.
-    Estratégia de testes de sincronização em navegadores/dispositivos reais, já que jsdom não implementa OPFS.
-    Manutenção do prefixo /mural/ ou uso da raiz do domínio na Vercel.
-    Pendências restantes do contrato relacional v1.0: expandir para as demais entidades os mecanismos já integrados e validados no upload real da fatia `cards` (`mutation_receipts`, `sync_tombstones` e identidade global da operação no PowerSync, gates 7.9.6–7.9.9); o algoritmo de equivalência da normalização (etiquetas/e-mails, experimento 7.8) continua sem algoritmo aprovado; e a expansão do modelo e a validação das demais tabelas (incl. rejeição seletiva e sincronização completas) continuam pendentes. Já decididos na 7.7: dispensa adiada pós-MVP (`dismissed_at` reservado), retenções (atividades=com cartão, convites terminais 30d, recibos/tombstones indefinidos), Lixeira 1–365d, cores hex, HMAC de convites, visibilidade a membros sem hash, limites textuais, assinaturas das RPCs de exclusão e arquivado≈ativo × lixeira só-restaura (detalhes em `docs/RELATORIO_DECISOES_TAREFA_7_7.md`). Índices, FKs/cascatas, RLS, streams/filtros, criação transacional e paginação da Entrada já estão detalhados no contrato v1.0; `card_views` foi substituída e não é alternativa vigente.
+    Algoritmo de normalização de nomes de etiquetas no servidor (unaccent + lower + colapso de espaços) e disponibilidade da extensão no Supabase.
+    Posição da Entrada na navegação e geração de atividade por mudanças em itens de lista.
+    HMAC com segredo do servidor versus SHA-256 simples para o token do convite por link.
+    Forma de autorização do Google Calendar (OAuth de conta designada ou service account) — etapa posterior.
+    Antes de produção: limites, região e custos do PowerSync Cloud e do Supabase (auto-hospedagem do PowerSync segue como alternativa); desabilitar Development Tokens; ambiente de produção separado.
+    Estratégia de testes em navegadores e dispositivos reais (jsdom não implementa OPFS).
+    Migrações do schema local do PowerSync em atualizações do app.
 
-Decisões como criação de espaço somente online, fuso horário por espaço, tipos de data de Evento, regras de comentários, etiquetas, estados da Lixeira e política de conflitos já estão definidas neste documento e não devem voltar à lista de pendências.
-21. Estado da implementação e validações
-21.1 Prova de conceito de persistência local (concluída)
+Já decidido e que não deve voltar à lista: criação de espaço somente online, fuso por espaço, datas de Evento, regras de comentários e etiquetas, estados da Lixeira, política de conflitos, convites sem envio de e-mail, raiz do domínio na Vercel.
 
-A prova de conceito isolada em /diagnostico-persistencia cumpriu o objetivo
-de validar SQLite local com PowerSync Web sobre OPFS, sem Supabase, PowerSync
-Cloud ou autenticação. A tabela test_records é localOnly e não entra na
-fila de sincronização.
+22. Modelo de dados (alvo)
 
-Validação realizada em Chrome Android real, com HTTPS local via mkcert:
-
-    contexto seguro reconhecido;
-    OPFS suportado e acessível;
-    Web Worker disponível;
-    criação de registro e leitura após atualizar a lista;
-    dados preservados após recarregar a página;
-    dados preservados após fechar e reabrir a guia;
-    dados preservados após fechar completamente e reabrir o Chrome.
-
-Limitações confirmadas:
-
-    navigator.storage.persist() não foi concedido no Android; os dados podem
-    ser descartados pelo navegador sob pressão de armazenamento;
-    a validação não cobre Supabase, PowerSync Service, autenticação,
-    sincronização, multiusuário, múltiplos espaços, múltiplas abas, busca,
-    migrações de schema nem casca offline;
-    não foi validado o funcionamento offline do aplicativo completo; a prova de
-    conceito não possui service worker.
-
-A rota /diagnostico-persistencia, a tela, a tabela test_records e o módulo
-src/persistence-poc/ são temporários. Devem ser removidos quando a
-persistência real estiver implementada e validada, sem manter dados técnicos
-na aplicação final.
-21.2 POC integrada Supabase + PowerSync (concluída no escopo mínimo)
-
-Ambientes utilizados:
-
-    Supabase Cloud: projeto descartável Mural-teste.
-    PowerSync Cloud: projeto Mural-POC, instância Development.
-    Schema limitado às tabelas spaces, space_members e cards.
-    Migração: supabase/migrations/20261211190000_revocation_poc_schema.sql.
-    Sync Streams: supabase/powersync/revocation_poc_streams.yaml.
-    Testes de segurança SQL: supabase/tests/revocation_poc_security.sql.
-
-Validado no escopo da POC:
-
-    autenticação PowerSync com JWT real emitido pelo Supabase Auth/JWKS;
-    filtros de Sync Streams derivados de space_members e auth.user_id();
-    usuário recebe somente espaços dos quais é membro;
-    remoção da associação remove dados replicados após o dispositivo sincronizar;
-    outros espaços autorizados do mesmo usuário permanecem disponíveis;
-    testes SQL T01–T13 aprovados e publicação limitada às três tabelas da POC.
-
-Limitações: a POC em si não valida a integração no React/PWA, escrita do cliente, operações offline pendentes durante revogação, sessão/renovação/logout/troca de conta, dispositivo offline até reconectar, schema completo nem produção. A validação posterior da Tarefa 4 (Seção 21.3) comprovou download/leitura de espaços no PWA real, sem completar essas outras validações. Development Tokens foram temporariamente habilitados para diagnóstico e não devem ser usados como autenticação do app.
-
-A POC integrada não substitui a POC local OPFS nem a POC de revogação com backend simulado. Preservar as três até a implementação real estar validada.
-
-21.3 Tarefa 4 e validação manual real no PWA (13/12/2026)
-
-Concluído e validado:
-
-    Consulta reativa de espaços, `SpacesProvider`, estado global do espaço selecionado, `SpaceSwitcher` funcional e `MuralPage` identificando o espaço atual.
-    Diagnóstico local disponível apenas em desenvolvimento.
-    API utilizada: `getAll` e `watchWithCallback` do `@powersync/web` 2.7.2.
-    Testes automatizados: 118 testes em 17 arquivos aprovados; typecheck, lint e build aprovados.
-
-Validação manual real — usuário A, UUID `46622739-7849-4ac8-938b-42292acbd320`:
-
-    SQLite OPFS: `spaces: 2`, `space_members: 2`, `cards: 2`.
-    Espaços recebidos: `POC - Compartilhado` e `POC - Privado A`.
-    PowerSync em estado `synced`, `hasSynced = true`; os dois espaços apareceram no seletor e a alternância funcionou.
-
-Validação manual real — usuário B, UUID `4e24eff8-cd81-446a-af06-ed481865783f`:
-
-    Inicialmente B não era membro de nenhum espaço. Uma associação de teste ao espaço `POC - Compartilhado`, papel `member`, foi adicionada diretamente no Supabase `Mural-teste` por operação administrativa, sem implementar fluxo de convites; não é funcionalidade do aplicativo nem RPC de convite.
-    SQLite OPFS após sincronização: `spaces: 1`, `space_members: 2`, `cards: 1`.
-    PowerSync em estado `synced`, `hasSynced = true`; B recebeu somente `POC - Compartilhado`, `POC - Privado A` não apareceu, o seletor atualizou automaticamente sem recarregar a página e o usuário A continuou com acesso aos dois espaços.
-    Conclusão registrada: isolamento por usuário e filtragem de espaços autorizados foram validados no PWA real, no escopo download-only das três tabelas da POC.
-
-Persistência local nesta validação: o navegador concedeu `navigator.storage.persist()`; OPFS estava ativo e acessível, com Web Worker disponível. Não está validada a persistência após fechar e reabrir completamente o navegador; esse teste continua pendente.
-
-Continuam pendentes: fechar/reabrir o navegador e confirmar os dados; revogação de participação no PWA real; logout e troca de conta em situações de sincronização; comportamento com operações offline pendentes; criação/edição com upload. Os resultados da POC de revogação no Sync Test não substituem essas validações no aplicativo.
-
-21.4 Ambiente de desenvolvimento e produção
-
-    O HTTPS local com mkcert foi usado exclusivamente para testes no Android.
-    Certificados e chaves ficam em .cert/, não são versionados e não fazem
-    parte do produto final.
-    A hospedagem planejada é a Vercel, com HTTPS fornecido pela plataforma. A
-    configuração ainda não foi feita.
-    Tailscale e OpenToDo não fazem parte do fluxo de desenvolvimento do Mural.
-
-22. Modelo de dados planejado (não implementado)
-
-Esta seção registra o modelo funcional e a arquitetura-alvo; não significa que o schema definitivo esteja implementado. A POC real de três tabelas está implementada e validada no escopo descrito na Seção 21 e no relatório em docs/.
+O modelo relacional completo (14 tabelas conceituais e 2 auxiliares) está na especificação consolidada. A seção 22 registra apenas a relação entre as peças e os invariantes de modelagem. Tabelas implementadas: ver docs/ESTADO_E_ROTEIRO.md, seção 3.
 22.1 Relação entre PowerSync, SQLite local e Supabase
 
     O Supabase PostgreSQL é a fonte da verdade dos dados compartilhados.
@@ -883,28 +775,10 @@ Esta seção registra o modelo funcional e a arquitetura-alvo; não significa qu
     O backend de upload não pode confiar em space_id, autoria ou timestamps enviados pelo cliente.
     RLS protege acessos diretos ao Supabase; as Sync Streams protegem o download; o endpoint de upload protege a escrita. As três camadas são necessárias.
 
-22.2 Tabelas planejadas
+22.2 Tabelas
 
-O modelo conceitual ampliado contém 14 tabelas: as 12 tabelas do modelo anterior acrescidas de 2 tabelas conceituais aprovadas para a Entrada (contrato relacional v1.0, versão 1.1.0; conferir docs/ESPECIFICACAO_TECNICA_CONSOLIDADA.md). As 12 anteriores são a referência histórica aprovada antes da decisão da Entrada; as 2 novas ainda não estão implementadas nem migradas, e as contagens reais implementadas no Supabase/publicadas nas Sync Streams seguem as 3 tabelas da POC:
-Tabela	Finalidade	Campos/observações principais
-profiles	Dados de exibição dos usuários	id igual a auth.users.id, display_name, avatar_url, created_at
-spaces	Espaços compartilhados	id, name, created_by, timezone, created_at
-space_members	Participantes de cada espaço	space_id, user_id, role, joined_at; chave primária composta
-space_settings	Configurações compartilhadas	Uma linha por espaço; retenção da Lixeira e preferências compartilhadas
-space_invites	Convites por e-mail	Token armazenado como hash, validade, criador e estado; backend only, não incluir nas Sync Streams do cliente
-cards	Dados comuns dos cartões	id, space_id, type, title, body, state, previous_state, prioridade, fixação, cor, autor e timestamps
-card_list_items	Itens dos cartões Lista	id, card_id, space_id, texto, marcação e posição
-card_links	Dados dos cartões Link	card_id, space_id, URL, provedor e descrição; o título fica exclusivamente em cards.title
-card_events	Dados dos cartões Evento	card_id, space_id, starts_at, ends_at ou start_date, end_date, localização e observações
-labels	Etiquetas do espaço	id, space_id, nome, cor e posição; nomes únicos após normalização
-card_labels	Vínculo entre cartões e etiquetas	card_id, label_id, space_id; relação N:N dentro do mesmo espaço
-comments	Comentários dos cartões	id, card_id, space_id, autor, conteúdo e timestamps
-card_activity	(NOVA, conceitual aprovada — Entrada) Acontecimentos compartilhados dos cartões	id, space_id, card_id, actor_id, activity_type (created/updated/commented), comment_id opcional, created_at
-user_activity_state	(NOVA, conceitual aprovada — Entrada) Acompanhamento individual dos acontecimentos	user_id, activity_id, space_id (FK composta para card_activity, v1.0.1), seen_at NOT NULL do servidor, dismissed_at previsto/reservado; PK composta (user_id, activity_id); ausência de registro = ainda não visualizado
+Ver docs/ESPECIFICACAO_TECNICA_CONSOLIDADA.md, seção 2.
 
-Dados específicos de Lista, Link e Evento ficam em tabelas próprias, não em colunas genéricas ou JSONB de cards. cards.body armazena o conteúdo do tipo Texto/Anotação. card_links e card_events mantêm os dados específicos de seus tipos. O título de todo cartão, inclusive Link, existe somente em cards.title; card_links não possui título próprio.
-
-Não haverá tabela de arquivos nem uso de Supabase Storage no MVP.
 22.3 Invariantes e decisões de modelagem
 
     IDs UUID gerados no cliente para permitir criação offline.
@@ -941,66 +815,6 @@ Contagem: 12 tabelas do modelo anterior + 2 novas tabelas conceituais da Entrada
 
 O contrato relacional v1.0 detalha índices/constraints, FKs/cascatas, RLS, Sync Streams/filtros, criação transacional e paginação. Permanecem pendentes antes das migrations: os períodos de retenção ainda não decididos (histórico de atividades segue a vida do cartão; convites terminais purgados em 30d e recibos indefinidos inicialmente — decisões 7.7) e a integração/validação real dos mecanismos aprovados. A idempotência via `mutation_receipts` e a anti-ressurreição via `sync_tombstones` estão aprovadas (backend-only, fora das 14 e das streams), pendentes apenas de integração/validação real no upload. Não criar migration, tabela, SQL, RLS, RPC, Sync Stream ou código para a Entrada por esta decisão conceitual.
 
-23. Fases de implementação
-Fase 0 — Contratos técnicos e validação
-
-    Validar na documentação oficial atual o contrato de upload, Sync Streams, revogação e migrações do PowerSync.
-    Fechar os detalhes técnicos ainda pendentes na Seção 20, preservando as decisões de produto já aprovadas.
-    Registrar os contratos de escrita, idempotência, rejeição de operações inválidas e tombstones.
-    Conclusão: contratos técnicos documentados e plano de testes definido, sem implementação de serviços.
-
-Fase 1 — Schema no Supabase, RLS e Sync Streams
-
-    Migrações com tabelas, índices, triggers, função de associação, políticas RLS
-    e RPCs para criar espaço e aceitar convite.
-    Streams filtradas pela associação do usuário, sem aceitar space_id
-    arbitrário do cliente.
-    Validação com dois usuários e dois espaços.
-    Conclusão: isolamento comprovado, sem alterações no aplicativo.
-
-Fase 2 — Schema local e camada de dados no cliente
-
-    Schema PowerSync real, banco local novo e repositórios tipados.
-    Todo repositório exige space_id explícito.
-    Conclusão: CRUD local no OPFS, sem migrar os dados técnicos da prova de
-    conceito.
-
-Fase 3 — Integração PowerSync e leitura sincronizada
-
-    Conectar o cliente PowerSync ao Supabase Auth já implementado, usando o JWT
-    atual da sessão e o Authenticator separado quando aplicável
-    à versão instalada do SDK. Nesta etapa, iniciar com download-only: schema local
-    para as três tabelas validadas, conexão singleton, isolamento do banco local
-    por usuário e limpeza segura no logout.
-    Espaços reais no seletor e primeiros dados sincronizados.
-    Conclusão: dois usuários do mesmo espaço veem os mesmos dados; usuários de
-    outros espaços não veem nada; logout/troca de conta não expõe dados locais
-    da conta anterior.
-
-Fase 4 — Escrita offline e upload
-
-    Endpoint de upload com validação de JWT, associação e invariantes.
-    Cartões Texto e Lista, além de comentários.
-    Conclusão: criar e editar offline, reconectar e sincronizar sem duplicar
-    operações. (Gate E2E do uploader para a fatia `cards` **concluído** na
-    Tarefa 7.10 em 15/12/2026 — ver registro operacional abaixo; a fase como
-    um todo segue aberta para as demais funcionalidades.)
-
-Fase 5 — Demais funcionalidades do MVP
-
-    Cartões Link e Evento, busca, prioridades, fixação, arquivo, lixeira,
-    retenção, convites e configurações por espaço.
-    Conclusão: fluxos do MVP validados com dois usuários e mais de um espaço.
-
-Fase 6 — Offline real e remoção da prova de conceito
-
-    PWA, service worker, casca offline e estratégia de atualização.
-    Testes em modo avião, múltiplas abas e perda de acesso a espaço.
-    Remoção de /diagnostico-persistencia, src/persistence-poc/ e
-    test_records.
-    Conclusão: aplicativo opera offline sem depender da prova de conceito.
-
-A integração com Google Calendar permanece para etapa posterior.
 24. Riscos técnicos e diretrizes de sincronização
 Risco	Gravidade	Mitigação
 Aplicativo não abre offline por falta de service worker	Alta	Implementar PWA antes de validar offline de ponta a ponta
@@ -1037,34 +851,3 @@ Política de conflitos aprovada
     O servidor valida espaço, associação, autoria, propriedade, permissões e invariantes; nunca confia nesses valores apenas porque vieram do cliente.
 
 Antes de implementar a sincronização, consultar a documentação oficial atual do PowerSync e do Supabase para validar o contrato de upload, Sync Streams, tratamento de operações rejeitadas e integração recomendada. Não implementar sincronização própria improvisada.
-
-
-
-## Atualização operacional do AGENTS.md
-
-- 12/12/2026: alinhado ao estado real das POCs local e integrada; registrado o uso autorizado dos ambientes de desenvolvimento Mural-teste e Mural-POC / Development; corrigida a decisão de título único em cards.title; adicionadas regras obrigatórias de atualização deste arquivo antes de delegar tarefas ao OpenCode.
-- 12/12/2026: registrada a conclusão reportada da Tarefa 1 de autenticação Supabase no cliente React (64 testes, typecheck, lint e build aprovados segundo o relatório do OpenCode).
-- 12/12/2026: registrada a conclusão reportada da Tarefa 2 PowerSync download-only (100 testes, typecheck, lint e build aprovados segundo o relatório do OpenCode). Implementação local concluída; escrita/upload continuam fora do escopo.
-- Fonte técnica detalhada: docs/ESPECIFICACAO_TECNICA_CONSOLIDADA.md (contrato relacional v1.0, versão 1.0.3); evidências de execução: docs/RELATORIO_POC_REVOGACAO_POWERSYNC.md e docs/STATUS_IMPLEMENTACAO.md.
-
-- 12/12/2026: diagnóstico somente-leitura da ausência de espaços concluído. Causa suficiente comprovada: `src/components/spaces/SpaceSwitcher.tsx` é placeholder hardcoded e o app produtivo não possui consultas às tabelas PowerSync; `MuralPage.tsx` também permanece estática. O estado “Sincronizado” corresponde a `hasSynced`, que pode ocorrer com zero linhas; não comprova recebimento de registros. Schema local foi comparado com a migration/stream da POC sem divergências identificadas. A contagem real no SQLite OPFS e o conteúdo efetivamente deployado das Sync Streams continuam desconhecidos. O usuário A autenticado corresponde ao `space_members.user_id` e possui os espaços `POC - Compartilhado` e `POC - Privado A` no Supabase. Próxima tarefa: implementar consulta reativa de espaços e seletor real, incluindo diagnóstico mínimo de contagem/linhas locais para comprovar recebimento. Não alterar SQL, RLS, Sync Streams, publicação ou migrations.
-- 13/12/2026: Tarefa 4 concluída e validada e Tarefa 5 documental. O item acima, de 12/12/2026, está superado pela implementação da consulta reativa de espaços (`getAll`/`watchWithCallback`, `@powersync/web` 2.7.2), `SpacesProvider`, estado global do espaço selecionado, `SpaceSwitcher` funcional, `MuralPage` ciente do espaço atual e diagnóstico local apenas em desenvolvimento; 118 testes em 17 arquivos, typecheck, lint e build aprovados. A validação manual real no PWA comprovou download/leitura filtrada por usuário nas três tabelas da POC (A: `spaces: 2`, `space_members: 2`, `cards: 2`; B, após associação administrativa de teste sem fluxo de convites: `spaces: 1`, `space_members: 2`, `cards: 1`), com `synced`/`hasSynced = true`, alternância e atualização automática do seletor. O navegador concedeu `navigator.storage.persist()` e OPFS/Worker estavam disponíveis, mas fechar/reabrir completamente o navegador, revogação no PWA real, logout/troca de conta em situações de sincronização, operações offline pendentes e upload permanecem pendentes. Registrada apenas como proposta em avaliação a visualização individual de cartões (`card_views`), sem aprovação como esquema definitivo, sem implementação e sem alterar a contagem oficial de 12 tabelas; decisão pendente sobre reset após edição, com recomendação preliminar de evento único sem reset automático.
-- 13/12/2026 (Tarefa 6): decisão aprovada da Entrada. A proposta `card_views` registrada no item anterior foi substituída por `card_activity` + `user_activity_state` e não permanece como alternativa vigente. Modelo conceitual ampliado: 12 tabelas anteriores + 2 novas da Entrada = 14; as novas não estão implementadas nem migradas, e as contagens reais no Supabase/Sync Streams seguem 3 (POC). Detalhamento técnico da Entrada (índices/constraints, FKs/cascatas, RLS, Sync Streams/filtros por usuário, criação transacional, retenção após exclusão de cartões, dispensa e paginação/retenção) permanece pendente antes das migrations. Especificação técnica atualizada para a versão 0.3.0.
-- 13/12/2026 (Tarefa 7): contrato relacional v1.0 consolidado na especificação técnica (versão 1.0.0), sem implementar nada: 14 tabelas detalhadas (tipos PG, nulabilidade, padrões, PKs/FKs compostas, UNIQUEs inclusive proprietário único e um convite pendente por e-mail/espaço, CHECKs, índices, exclusão/retenção, sync por tabela), coerência de tipo via guardas+gatilhos deferidos, máquina de estados da Lixeira, matriz de autorização das 14 tabelas (RLS/privilégios/RPCs, `SECURITY DEFINER` endurecido), RPCs consolidadas, upload/server-side para `card_activity`, streams por espaço com `user_activity_state` só do próprio usuário, e conflitos/idempotência separados em aprovado/recomendado/a testar. Permanecem pendentes e não foram inventados: política de dispensa, períodos de retenção, aprovação de tombstones/idempotência, algoritmos de normalização/hash/cores e assinaturas de exclusão definitiva. Somente a POC de 3 tabelas está implementada; Supabase/Sync Streams reais seguem com 3.
-- 13/12/2026 (Tarefa 7.1): revisão técnica do contrato para a versão 1.0.1, sem implementar nada: proteção do proprietário distinguindo remoção isolada de exclusão do espaço sem variável de sessão (gatilho por existência do pai + operação dedicada com bloqueio); FK composta quádrupla de `card_activity` ao comentário (mesmo cartão/espaço/autor); `space_id` com FK composta em `user_activity_state` (alternativa recomendada sobre FK simples) e `seen_at NOT NULL` do servidor; matriz CHECK completa de `archived_at`; contagem explícita de 13 tabelas sincronizadas no desenho (11 por espaço + `profiles` especial + `user_activity_state` por usuário/espaço; `space_invites` fora); resolução server-side obrigatória do fuso em `create_space` quando omitido; no máximo um `updated` por operação lógica aceita; inserções em listas serializadas pela linha do cartão. Pendências preservadas (dispensa, retenções, aprovação de idempotência/tombstones, normalização/hash/cores, visibilidade de convites, assinaturas de exclusão definitiva, edição em arquivado e testes reais) e observações O1–O3 registradas na especificação.
-- 13/12/2026 (Tarefa 7.2 — escopo registrado antes da execução): validação experimental dos mecanismos críticos do contrato v1.0.1 (proteção do proprietário/exclusão do espaço, FK composta de `card_activity`, `user_activity_state`, matriz de estados de cartões, concorrência em listas, protótipo descartável de idempotência e observações O1–O3) em PostgreSQL **local e completamente descartável**, com scripts isolados em `tools/validation/postgres-v1.0.1/` e relatório em `docs/RELATORIO_VALIDACAO_POSTGRESQL_TAREFA_7_2.md`. Restrições: nenhuma migration/SQL no Supabase `Mural-teste` ou outro ambiente remoto; nenhuma alteração em PowerSync/Sync Streams/Auth/código em `src/`; nenhuma tabela auxiliar no banco real; dados fictícios; sem commit; resultados experimentais não promovem `[REC-V1]` a aprovado nem resolvem `[PENDENTE]`, e não reescrevem a especificação v1.0.1 (ajustes vão ao relatório para revisão posterior). Autorização de ambientes (§19.2) não é ampliada para remotos: o único ambiente novo autorizado por esta tarefa é o container/banco local descartável.
-- 13/12/2026 (Tarefa 7.2 concluída): validação experimental executada em PostgreSQL 16.16 (Podman local, container já removido; scripts em `tools/validation/postgres-v1.0.1/`, relatório em `docs/RELATORIO_VALIDACAO_POSTGRESQL_TAREFA_7_2.md`): 50 PASS, 1 FAIL demonstrado (O1 ingênuo) e O2 inconclusivo, com sessões concorrentes independentes em A–F e O1/O3. Achado principal para revisão futura do contrato: o CHECK de estados exige codificação null-safe (`IS NOT DISTINCT FROM`) — a matriz semântica da v1.0.1 está correta, a expressão ingênua aceitava `previous_state` nulo na Lixeira. Nada foi implementado no banco real: Supabase, PowerSync, migrations e `src/` intactos, sem commit; especificação v1.0.1 não reescrita à época.
-- 13/12/2026 (Tarefa 7.3): contrato atualizado para a **versão 1.0.2** incorporando a validação 7.2 e decisões aprovadas: `mutation_receipts` aprovada backend-only (§2.15 da especificação; fora das 14 conceituais e das 13 sincronizadas; validada em protótipo descartável, ainda não integrada ao upload); serialização de `labels.position` pela linha do espaço (O1); proteção combinada de `seen_at` (O3); CHECK de estados null-safe com `IS NOT DISTINCT FROM` (D-205); **comentários imutáveis** — sem edição nem `updated_at`, exclusão só do autor sem atividade/`last_activity_at` e com cascata da atividade `commented` (O2 resolvida por produto). `sync_tombstones` seguia proposta pendente, distinta dos recibos. Nada implementado; Supabase/PowerSync/código intactos.
-- 13/12/2026 (Tarefa 7.5): contrato atualizado para a **versão 1.0.3** — `sync_tombstones` **aprovada** como auxiliar backend-only (§2.16 da especificação; 5 tipos com marca própria, PK `(entity_type, entity_id)`, sem FKs e sem `deleted_by`, retenção indefinida), com matriz de locks refinada por nível (`FOR KEY SHARE` espaço/cartão, `FOR UPDATE` no alvo, advisory por entidade; ordem global anti-deadlock, §3.6), fluxo de recibos seguro após revogação com resposta mínima (§7.1) e precisão de `deleted_at` como timestamp da transação. Contagens: 14 funcionais + 2 auxiliares aprovadas (`mutation_receipts`, `sync_tombstones`), 13 sincronizadas no desenho, 3 reais (POC). Desenho especificado, não implementado nem integrado ao upload real; demais pendências preservadas.
-- 13/12/2026 (Tarefa 7.6): revisão das pendências do contrato v1.0.3 em `docs/RELATORIO_REVISAO_PENDENCIAS_TAREFA_7_6.md` — inventário dos 18 itens do encargo (+ exclusão de conta) classificado produto/técnica/experimental, com recomendação, decisão necessária e fase para cada um, sem aprovar nada por conta própria. Registrada a estratégia de ambientes (`Mural-teste` manter; `Mural-Desenvolvimento` criar futuramente; `Mural-Produção` só após validação; credenciais/dados independentes). Correções editoriais de coerência (D6, §2.15, retenções) sem bump de versão (segue 1.0.3). Nada implementado/criado/executado; recomendação: Tarefa 7.7 só de decisões, antes dos experimentos 7.8/7.9.
-- 13/12/2026 (Tarefa 7.7): decisões aprovadas pelo usuário e incorporadas ao contrato **v1.1.0** (ver `docs/RELATORIO_DECISOES_TAREFA_7_7.md`): dispensa adiada pós-MVP, `card_activity` retida com o cartão, convites terminais purgados em 30d, recibos indefinidos inicialmente, Lixeira 1–365d, `email`+`normalized_email` mantidos, cores hex, limites textuais da 7.6, HMAC-SHA-256 de servidor p/ convites (substitui “hash com salt”), convites visíveis a membros sem hash, rejeição permanente 2xx+dead-letter de servidor, RPCs `delete_card_permanently`/`empty_trash`/`delete_space` com assinaturas aprovadas, arquivado≈ativo × lixeira só-restaura, exclusão de conta adiada pós-MVP. Bloqueados até experimentos 7.8/7.9: identidade da operação, equivalência de normalização, locks no upload real e unicidade do `updated`. Nada implementado.
-- 13/12/2026 (Tarefa 7.8): experimentos em PostgreSQL 16.16 descartável local (scripts/logs em `tools/validation/postgres-v1.1.0/`, relatório `docs/RELATORIO_EXPERIMENTOS_POSTGRESQL_TAREFA_7_8.md`, container removido): matriz de locks §3.6 **11/11 PASS** sem deadlock — paralelismo `KEY SHARE`, serialização por cartão, criação×exclusão e exclusão-de-espaço×criação nas duas ordens, ordens inversas de A4/A5, dupla exclusão e rollback. Normalização PG×SQLite×JS: candidato com `unaccent` diverge do NFD-strip em expansões (ß/æ/œ/fullwidth) e o `lower()` do SQLite é ASCII-only — recomendação registrada (servidor autoridade), **algoritmo não aprovado** e especificação 1.1.0 não alterada. Nada remoto tocado; gate seguinte é a integração 7.9.
-- 15/12/2026 (Tarefas 7.9.1–7.9.9 consolidadas): identidade determinística, contrato do cliente, formatos reais do SDK, roteamento por `space_id`, persistência OPFS e contrato de upload fechados; **implantado e validado por HTTP real** no `Mural-teste`/`Mural-POC / Development` (migration `20261214210000` aplicada, Edge Function `upload-crud` v1 ativa, matriz T01–T12 aprovada com recibos/atividades/tombstone conferidos). **Não validado:** o fluxo completo no PWA autenticado (loop real, download entre usuários, offline→reconexão, duas abas no loop) — próxima tarefa recomendada antes de expandir o schema de 3 tabelas. Consolidação em `docs/RELATORIO_CONSOLIDACAO_FINAL_TAREFA_7_9_9.md`.
-- 15/12/2026 (Tarefa 7.10 concluída): validação ponta a ponta do uploader no PWA real (Chrome, perfis descartáveis por conta) — diagnóstico da integração, mecanismo temporário DEV de escrita local (presente só em `import.meta.env.DEV`, ausente do build de produção) e cenários E01–E06 aprovados: criar/editar pelo app com recibo+atividade no PostgreSQL, offline→reconexão sem duplicação, quarentena multi-espaço preservada sem envio, rejeição permanente de B registrada localmente, download dos cartões de A por B (sem o espaço PRIVADO) e duas abas com efeito remoto único. A interface definitiva de criação/edição de cartões continua ausente (a escrita foi exercitada pelo mecanismo DEV) e o escopo segue as 3 tabelas da POC; próxima etapa recomendada é o planejamento da expansão do modelo antes de novas migrations. Regressão: 291/291 testes, typecheck/lint/build aprovados. Consolidação em `docs/RELATORIO_CONSOLIDACAO_FINAL_TAREFA_7_10.md`.
-- 15/12/2026 (Revisão da estratégia de ambientes): decisão aprovada de reutilizar o projeto Supabase `Mural-teste` como ambiente ativo de desenvolvimento, em vez de criar um novo projeto `Mural-Desenvolvimento` (estratégia da Tarefa 7.6, aqui substituída; o registro histórico da 7.6 foi preservado com nota de substituição). A POC já realizada permanece preservada como histórico; as próximas implementações (schema, migrations, RLS, RPCs, Sync Streams e uploader) serão incrementais nesse ambiente, mediante autorizações específicas para alterações externas, mantendo a instância PowerSync `Mural-POC / Development`. Meta de custo R$ 0/mês apenas em planos gratuitos, sem contratar serviços nem alterar planos. `Mural-Produção` será independente, criado somente após validação do desenvolvimento e autorização específica, recebendo as migrations versionadas (nunca cópia manual do banco experimental); o projeto `Nós` permanece fora do escopo. Atualizados AGENTS.md (§19.2), `docs/CONTEXTO_MESTRE_MURAL_COMPARTILHADO.md`, `docs/STATUS_IMPLEMENTACAO.md` e nota no relatório da Tarefa 7.6; a especificação técnica não foi alterada.
-- 15/12/2026 (Tarefa 8.3, fase inicial + Fatia A local): plano de expansão em `docs/PLANO_EXPANSAO_CARTOES_TAREFA_8_3.md` (auditoria sem implementar); Fatia A implementada **somente local** — migration versionada `20261215120000_cards_completion_timezone.sql` preparada (completar `cards` §2.6 + `spaces.timezone` §2.2 + `create_space(p_name, p_timezone)`), schema local ampliado, CRUD atual preservado; validação em PostgreSQL descartável local (backfill/CHECKs/idempotência) e suíte 299/299. **Migration NÃO aplicada remotamente**; nenhuma alteração de infraestrutura; nenhum commit. Relatório em `docs/RELATORIO_IMPLEMENTACAO_TAREFA_8_3_FATIA_A.md`. Aplicação remota e Fatia B aguardam autorização/revisão explícitas. Ponto de revisão: default de implantação de `spaces.timezone` (`America/Cuiaba` no backfill e em `create_space`) segue pendente de definição formal na spec.
-- 15/12/2026 (Tarefa 8.3, Fatia A — correções pós-revisão): padrão de fuso aprovado `America/Sao_Paulo` (backfill; coluna `spaces.timezone` TEXT NOT NULL **sem DEFAULT**); `create_space(p_name, p_timezone)` exige timezone explícito validado contra `pg_timezone_names` (rejeita nulo/vazio); CHECK body/type autossuficiente com `IS NOT DISTINCT FROM` (forma literal com `IS` é sintaxe inválida no PG); testes SQL da POC atualizados (T11f2/T11f3 novos); comentário do schema local corrigido. Validação local: PG descartável (dependências da função antiga = 0, dupla aplicação idempotente, coluna sem DEFAULT, asserções), suíte SQL da POC com 61 PASSOU incluindo toda a seção T11 (T12g = artefato de `now()` constante na transação do harness, sem relação com a Fatia A), suíte do cliente 299/299 + typecheck/lint/build. **Migration continua NÃO aplicada remotamente; sem commit.** Requisito futuro registrado: a UI de criação de espaços apresentará o fuso explicitamente, iniciado em `America/Sao_Paulo`, enviado explicitamente ao servidor. Detalhes em `docs/RELATORIO_IMPLEMENTACAO_TAREFA_8_3_FATIA_A.md` §10.
-- 15/12/2026 (Tarefa 8.3, Fatia A — pendência T12g encerrada): causa raiz era do harness, não da produção — `now()` constante na transação única da suíte igualava o `joined_at` semeado (DEFAULT), e o trigger corretamente não disparava numa atribuição sem mudança. Correção somente na semente de `space_members` dos testes da POC (`joined_at` explícito no passado); T12g, asserções e trigger intocados. Suíte SQL completa executada em PostgreSQL descartável local: **82 PASSOU, 0 FALHOU, 0 não executadas**, incluindo T12g e todas as verificações posteriores (T13, T11m–T11o, T07). Nenhuma operação remota; migration continua não aplicada; sem commit. Detalhes em `docs/RELATORIO_IMPLEMENTACAO_TAREFA_8_3_FATIA_A.md` §11.
-- 16/12/2026 (Tarefa 8.3 — encerramento documental da Fatia A): a migration `20261215120000_cards_completion_timezone.sql` foi **aplicada com autorização explícita** no Supabase `Mural-teste` (ref `pkqhhrguvmvuszwkyakh`); as três migrations locais/remotas estão alinhadas (`20261211234814`, `20261214210000`, `20261215120000`). Estado remoto confirmado após a aplicação: RPC `create_space(p_name text, p_timezone text) → uuid`, oito novas colunas em `cards`, quatro espaços com `timezone = 'America/Sao_Paulo'` e oito cartões preservados. `Nós` e `Mural-Produção` não foram acessados nem alterados; nenhum commit/push foi realizado. Os registros anteriores de 15/12/2026 que diziam “migration NÃO aplicada remotamente” ficam **superados pelo novo registro**, sem apagar o histórico. Relatório de encerramento da Fatia A e auditoria técnica da Fatia B (`card_list_items`, sem implementação) em `docs/RELATORIO_ENCERRAMENTO_FATIA_A_PREPARACAO_FATIA_B.md`.
-- 16/12/2026 (Tarefa 8.3, Fatia B — Entrega 2 local): **escopo da Entrega 2** — integrar `card_list_items` de ponta a ponta apenas localmente: (A) ampliar `upload_crud_transaction`/uploader/Edge Function para `card_list_items` (whitelist explícita de tabelas/colunas, ator/membership/espaço/pai `list`, identidade/recibo, imutabilidade `id/card_id/space_id/created_at`, `position` do cliente ignorada, `updated_at` do servidor), criação atômica de cartão `list` + itens iniciais como uma única operação lógica (mesmo `operation_id`/recibo; falha em item desfaz cartão+itens+recibo; replay idempotente), reordenação detectada localmente chamando `public.reorder_list_items` uma única vez por operação lógica com `operation_id` estável coerente e convertendo rejeições permanentes em contrato 2xx + rejeição persistida/quarentena T1–T4 sem bloquear a fila, exclusão individual DELETE físico + tombstone próprio `card_list_items` na mesma transação lógica sob locks espaço → cartão → advisory (helper privado centralizado) sem alterar exclusão de cartões de texto, e endurecimento da RPC de reordenação para não ser contornável por chamada direta do cliente (executável apenas pelo mecanismo backend autorizado, sem credenciais privilegiadas no cliente; testar chamada direta); (B) publicação PostgreSQL explícita + Sync Stream própria filtrada por espaços autorizados e schema local `card_list_items` (8 colunas, índice `(card_id, position)`, `trackPrevious` de `space_id`, migração local sem perda) preparados só localmente; (C) interface funcional de Lista na `MuralPage` via APIs locais PowerSync (título/itens ordenados, criar com 0+ itens, adicionar/editar/marcar/desmarcar/reordenar/excluir item, editar título/excluir cartão, offline, feedback honesto local×pendente×sincronizado×rejeitado, acessibilidade/teclado/responsividade, sem regressão de cartões texto); (D) testes PostgreSQL descartáveis, uploader, cliente/interface/offline e regressões (`npm test`, typecheck, lint, build). **Decisões vigentes:** D2 (reordenação por `public.reorder_list_items` chamada pelo backend/uploader, nunca direto pela interface), D3 (`card_activity`/`user_activity_state`/Entrada fora desta entrega), D4 (exclusão de item via fila com tombstone próprio; tombstone do cartão continua cobrindo filhos). **Restrições absolutas:** escopo estritamente local; nenhum acesso/alteração a Supabase `Mural-teste`, `Nós` ou `Mural-Produção`, PowerSync Cloud, publicação real, streams implantadas, Edge Functions remotas ou deploy; nenhuma credencial privilegiada no cliente; não ler/expor segredos; não alterar `docs/ESPECIFICACAO_TECNICA_CONSOLIDADA.md` v1.1.0; não implementar `card_activity`/Entrada; não remover diagnósticos/POCs sem validação/autorização; não criar commit nem push; não apagar dados existentes. **Critérios de aceite:** criação atômica/idempotente; CRUD de itens via uploader/fila; reordenação via RPC backend sem interface direta; exclusão individual com tombstone próprio/anti-ressurreição; exclusão do cartão removendo itens; publicação/stream explicitamente delimitadas; schema local atualizado sem perda; interface online/offline com feedback correto; testes novos/regressão passando; nenhum recurso remoto acessado/alterado; relatório da Entrega 2 em `docs/RELATORIO_IMPLEMENTACAO_TAREFA_8_3_FATIA_B_ENTREGA_2.md` e atualização cronológica de `AGENTS.md`, `docs/STATUS_IMPLEMENTACAO.md` e `docs/CONTEXTO_MESTRE_MURAL_COMPARTILHADO.md`.
-- 16/12/2026 (Tarefa 8.3, Fatia B — Entrega 1 local): implementada **somente local** a base SQL de `card_list_items` na migration `supabase/migrations/20261216120000_card_list_items.sql` (581 linhas, SHA-256 `d04e938cddc2f0e9ed265b6129edf6814455b92616b6b6f4ed5f53c2ee71cae5`): tabela §2.7 com PK UUID sem default, FK composta `(card_id, space_id) → cards(id, space_id) ON DELETE CASCADE`, `UNIQUE (card_id, position) DEFERRABLE INITIALLY DEFERRED`, CHECKs de texto/posição, triggers de imutabilidade/`updated_at`/pai `list`/posição inicial do servidor sob lock, RLS somente SELECT para membros, privilégios mínimos e RPC `public.reorder_list_items(p_card_id, p_ordered_item_ids, p_operation_id)` atômica/idempotente com locks na ordem global (espaço → cartão → advisory) e recibo em `mutation_receipts`. Decisões **D2/D3/D4 formalizadas** e contrato SQL de **criação de lista + itens iniciais como única unidade lógica de upload** documentado para a Entrega 2 (sem caminho paralelo de escrita). Validação em PostgreSQL 16.16 descartável local (`wal_level=logical`, container removido): **65 asserções sequenciais PASS** (T01–T20, atomicidade T18a/T18b), **C1–C6 concorrentes PASS** sem deadlock, **82 PASS** na suíte existente `revocation_poc_security.sql`, cenários S1–S9 do uploader `cards` OK e **299/299** testes TypeScript. **Nenhum recurso remoto acessado/alterado** (`Mural-teste`, `Nós`, `Mural-Produção`, PowerSync Cloud, publicação, streams, Edge Functions); migration **não aplicada remotamente**; nenhum commit/push; especificação v1.1.0 intacta. Relatório em `docs/RELATORIO_IMPLEMENTACAO_TAREFA_8_3_FATIA_B_ENTREGA_1.md`; os registros anteriores que diziam “Fatia B não implementada” ficam superados por este, sem apagar o histórico.
