@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/auth-context'
 import { EmptyState } from '../components/ui/EmptyState'
 import { SettingsIcon } from '../components/ui/icons'
+import { LabelsSection } from '../labels/labels'
 import { SpacesSection } from '../spaces/SpacesSection'
 import { useSync } from '../sync/sync-context'
 import { UploadProblemsSection } from '../sync/UploadProblemsSection'
@@ -54,10 +55,12 @@ export function SettingsPage() {
       <EmptyState
         icon={<SettingsIcon />}
         title="Configurações em preparação"
-        description="Tema, densidade, etiquetas, participantes, retenção da Lixeira e integrações serão adicionados nas próximas etapas."
+        description="Tema, densidade, participantes, retenção da Lixeira e integrações serão adicionados nas próximas etapas."
       />
 
       <SpacesSection />
+
+      <LabelsSection />
 
       <section
         className={styles.accountCard}

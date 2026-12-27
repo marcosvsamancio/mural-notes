@@ -7,6 +7,7 @@ AGENTS.md — Mural Compartilhado
 > - Existe **convite por link** de uso único (7 dias, até 5 ativos por espaço, exige conta com e-mail confirmado). A exclusão de "convites por link público" na Seção 19 refere-se a links públicos reutilizáveis, que continuam fora do escopo.
 > - O cartão Link guarda **um** endereço por cartão (`cards.url`, `cards.link_description`); para vários links, usar cartão de texto.
 > - "Excluir" envia o cartão à Lixeira; a Lixeira é limpa automaticamente após 30 dias (arquivados não expiram).
+> - **Cartão não tem cor própria** (27/12/2026): só a etiqueta tem cor. Onde o texto abaixo citar cor de cartão, ignore.
 > - Transferência de posse do espaço: adiada, sem prioridade.
 > - Ambiente: o `Mural-teste` serve também ao uso real; não há projeto de produção por enquanto.
 

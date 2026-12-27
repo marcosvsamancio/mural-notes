@@ -117,7 +117,6 @@ export class FakePowerSyncDatabase implements PowerSyncDatabaseLike {
           previous_state: null,
           is_priority: 0,
           is_pinned: 0,
-          color: null,
           archived_at: null,
           trashed_at: null,
           last_activity_at: updated_at,

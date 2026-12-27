@@ -14,6 +14,7 @@ import {
   type CardEditInput,
 } from '../cards/cardMutations'
 import { archiveCard, setPinned, setPriority, trashCard } from '../cards/cardState'
+import { CardLabels, LabelName, useLabels } from '../labels/labels'
 import { filterCards } from '../cards/cardSearch'
 import { fetchCardsForSpace, watchCardsForSpace } from '../cards/cardsQuery'
 import { EmptyState } from '../components/ui/EmptyState'
@@ -50,6 +51,7 @@ export function MuralPage() {
   const [kind, setKind] = useState<'text' | 'list' | 'link'>('text')
   const [url, setUrl] = useState('')
   const [search, setSearch] = useState('')
+  const [labelFilter, setLabelFilter] = useState<string | null>(null)
   const database = service.getDatabase()
   const spaceId = currentSpace?.id ?? null
 
@@ -58,6 +60,7 @@ export function MuralPage() {
     setPreviousSpaceId(spaceId)
     setCards([])
     setSearch('')
+    setLabelFilter(null)
     setFormOpen(false)
     setEditingId(null)
     setCardsStatus(spacesStatus === 'error' ? 'error' : 'loading')
@@ -244,7 +247,11 @@ export function MuralPage() {
   })()
 
   const activeCards = cards.filter((c) => (c.state ?? 'active') === 'active')
-  const visibleCards = filterCards(activeCards, search)
+  const { labels, links } = useLabels(spaceId)
+  const activeFilter = labels.some((l) => l.id === labelFilter) ? labelFilter : null
+  const visibleCards = filterCards(activeCards, search).filter(
+    (c) => !activeFilter || links.some((l) => l.card_id === c.id && l.label_id === activeFilter),
+  )
 
   return (
     <section className={styles.page} aria-labelledby="mural-title">
@@ -398,6 +405,20 @@ export function MuralPage() {
           />
         </div>
       )}
+      {cardsStatus === 'ready' && activeCards.length > 0 && labels.length > 0 && (
+        <div className={styles.formActions} role="group" aria-label="Filtrar por etiqueta">
+          {labels.map((label) => (
+            <button key={label.id} type="button" className={styles.secondaryButton}
+              aria-pressed={activeFilter === label.id}
+              onClick={() => setLabelFilter(activeFilter === label.id ? null : label.id)}>
+              {activeFilter === label.id ? '✓ ' : ''}<LabelName label={label} />
+            </button>
+          ))}
+        </div>
+      )}
+      {cardsStatus === 'ready' && activeFilter && !search.trim() && visibleCards.length === 0 && (
+        <p className={styles.description}>Nenhum cartão com essa etiqueta.</p>
+      )}
       {cardsStatus === 'ready' && activeCards.length > 0 && search.trim() && visibleCards.length === 0 && (
         <p className={styles.description}>Nenhum cartão encontrado para “{search.trim()}”.</p>
       )}
@@ -423,6 +444,7 @@ export function MuralPage() {
               {card.type === 'list' && database && (
                 <ListItems database={database} cardId={card.id} spaceId={card.space_id ?? ''} />
               )}
+              <CardLabels cardId={card.id} spaceId={card.space_id} labels={labels} links={links} />
               <div className={styles.cardActions}>
                 <button
                   type="button"

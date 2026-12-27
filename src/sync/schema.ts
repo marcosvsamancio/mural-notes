@@ -13,7 +13,7 @@ import { column, Schema, Table } from '@powersync/web'
  *   sintético `space_id.user_id`, exigido pelo PowerSync)
  * - `cards`: id uuid PK, space_id uuid, type text, title text, body text,
  *   created_by uuid, created_at timestamptz, updated_at timestamptz +
- *   state, previous_state, is_priority, is_pinned, color, archived_at,
+ *   state, previous_state, is_priority, is_pinned, archived_at,
  *   trashed_at, last_activity_at (Fatia A)
  * - `card_list_items`: id uuid PK, card_id uuid, space_id uuid, text text,
  *   is_checked boolean (INTEGER local), position integer, created_at text,
@@ -61,7 +61,6 @@ const cards = new Table(
     previous_state: column.text,
     is_priority: column.integer,
     is_pinned: column.integer,
-    color: column.text,
     url: column.text,
     link_description: column.text,
     archived_at: column.text,
@@ -88,6 +87,26 @@ const cardListItems = new Table(
     indexes: {
       card_list_items_card_position_idx: ['card_id', 'position'],
     },
+  },
+)
+
+const labels = new Table(
+  {
+    space_id: column.text,
+    name: column.text,
+    color: column.text,
+    position: column.integer,
+    created_at: column.text,
+    updated_at: column.text,
+  },
+  { trackPrevious: { columns: ['space_id'] } },
+)
+
+const cardLabels = new Table(
+  { card_id: column.text, label_id: column.text, space_id: column.text, created_at: column.text },
+  {
+    trackPrevious: { columns: ['space_id', 'card_id', 'label_id'] },
+    indexes: { card_labels_card_idx: ['card_id'] },
   },
 )
 
@@ -131,6 +150,8 @@ export const syncSchema = new Schema({
   space_members: spaceMembers,
   cards,
   card_list_items: cardListItems,
+  labels,
+  card_labels: cardLabels,
   upload_quarantine: uploadQuarantine,
   upload_rejection_records: uploadRejectionRecords,
 })
@@ -169,7 +190,6 @@ export type CardRow = {
   previous_state: string | null
   is_priority: number | null
   is_pinned: number | null
-  color: string | null
   archived_at: string | null
   trashed_at: string | null
   last_activity_at: string | null

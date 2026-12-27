@@ -4,8 +4,10 @@ import { syncSchema } from './schema'
 describe('syncSchema', () => {
   it('declara as tabelas sincronizadas (POC + card_list_items) mais as duas locais do uploader', () => {
     expect(syncSchema.tables.map((table) => table.name).sort()).toEqual([
+      'card_labels',
       'card_list_items',
       'cards',
+      'labels',
       'space_members',
       'spaces',
       'upload_quarantine',
@@ -97,7 +99,6 @@ describe('syncSchema', () => {
       'previous_state',
       'is_priority',
       'is_pinned',
-      'color',
       'url',
       'link_description',
       'archived_at',
