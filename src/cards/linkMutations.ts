@@ -30,14 +30,16 @@ function prepare(input: LinkInput) {
 export async function createLink(
   database: CardDatabase,
   input: LinkInput & { spaceId: string; userId: string },
-): Promise<void> {
+): Promise<string> {
+  const id = crypto.randomUUID()
   const now = new Date().toISOString()
   await database.execute(
     `INSERT INTO cards
        (id, space_id, type, title, url, link_description, created_by, created_at, updated_at)
      VALUES (?, ?, 'link', ?, ?, ?, ?, ?, ?)`,
-    [crypto.randomUUID(), input.spaceId, ...prepare(input), input.userId, now, now],
+    [id, input.spaceId, ...prepare(input), input.userId, now, now],
   )
+  return id
 }
 
 export async function updateLink(

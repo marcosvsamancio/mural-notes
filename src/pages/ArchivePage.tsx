@@ -8,6 +8,7 @@ import { restoreCard, trashCard, trashDaysLeft, unarchiveCard } from '../cards/c
 import { watchCardsForSpace } from '../cards/cardsQuery'
 import { EmptyState } from '../components/ui/EmptyState'
 import { ArchiveIcon } from '../components/ui/icons'
+import { useTrashRetention } from '../spaces/useTrashRetention'
 import { useSpaces } from '../spaces/spaces-context'
 import type { CardRow } from '../sync/schema'
 import { useSync } from '../sync/sync-context'
@@ -21,6 +22,7 @@ export function ArchivePage() {
   const database = service.getDatabase()
   const spaceId = currentSpace?.id ?? null
 
+  const retention = useTrashRetention(spaceId)
   const { labels, links } = useLabels(spaceId)
   const { hash } = useLocation()
 
@@ -80,6 +82,13 @@ export function ArchivePage() {
       {sections.map((section) => (
         <div key={section.title}>
           <h2>{section.title}</h2>
+          {section.title === 'Lixeira' && button('Esvaziar Lixeira', () => {
+            if (window.confirm(`Excluir para sempre ${section.cards.length} cartão(ões)? Não dá para desfazer.`)) {
+              run(async (db) => {
+                for (const card of section.cards) await deleteCard(db, card.id)
+              })
+            }
+          })}
           <div className={styles.cardsGrid}>
             {section.cards.map((card) => (
               <article key={card.id} id={`cartao-${card.id}`} className={styles.cardItem}>
@@ -99,7 +108,7 @@ export function ArchivePage() {
                 {card.state === 'trash' && (
                   <p className={styles.cardBody}>
                     {(() => {
-                      const left = trashDaysLeft(card.trashed_at)
+                      const left = trashDaysLeft(card.trashed_at, new Date(), retention)
                       if (left === null) return null
                       return left <= 1
                         ? 'Será excluído em breve.'

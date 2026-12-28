@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../auth/auth-context'
 import styles from '../pages/pages.module.css'
+import { useProfiles } from '../profiles/profiles'
 import { useSpaces } from './spaces-context'
 import { spaceApi, type Invite, type LinkInvite, type Member } from './spaceApi'
 
 export function SpacesSection() {
   const { user } = useAuth()
   const { currentSpace } = useSpaces()
+  const { names } = useProfiles()
   const spaceId = currentSpace?.id ?? null
   const [members, setMembers] = useState<Member[]>([])
   const [invites, setInvites] = useState<Invite[]>([])
@@ -51,13 +53,13 @@ export function SpacesSection() {
             <ul>
               {members.map((m) => (
                 <li key={m.user_id}>
-                  {m.email} {m.role === 'owner' ? '(criador)' : ''}{' '}
+                  {names[m.user_id] ? `${names[m.user_id]} · ${m.email}` : m.email} {m.role === 'owner' ? '(criador)' : ''}{' '}
                   {isOwner && m.role !== 'owner' && (
                     <button
                       type="button"
                       className={styles.secondaryButton}
                       onClick={() => {
-                        if (window.confirm(`Remover ${m.email} do espaço “${currentSpace.name}”?`)) {
+                        if (window.confirm(`Remover ${names[m.user_id] ?? m.email} do espaço “${currentSpace.name}”?`)) {
                           run(spaceApi.removeMember(currentSpace.id, m.user_id), 'Participante removido.')
                         }
                       }}

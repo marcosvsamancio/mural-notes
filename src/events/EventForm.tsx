@@ -5,8 +5,9 @@ import type { CardRow } from '../sync/schema'
 import { useSync } from '../sync/sync-context'
 import { toInstant, wallTime } from './eventTime'
 
-export function EventForm({ card, spaceId, userId, timeZone, onDone }: {
+export function EventForm({ card, spaceId, userId, timeZone, onDone, onCreated }: {
   card?: CardRow | undefined; spaceId: string; userId: string; timeZone: string; onDone: () => void
+  onCreated?: (cardId: string) => Promise<void>
 }) {
   const database = useSync().service.getDatabase() as unknown as CardDatabase | null
   const start = card?.starts_at ? wallTime(card.starts_at, timeZone) : ''
@@ -38,10 +39,12 @@ export function EventForm({ card, spaceId, userId, timeZone, onDone }: {
           'UPDATE cards SET title = ?, starts_at = ?, ends_at = ?, start_date = ?, end_date = ?, location = ?, notes = ?, updated_at = ? WHERE id = ?',
           [...values, card.id])
       } else {
+        const id = crypto.randomUUID()
         await database.execute(
           `INSERT INTO cards (title, starts_at, ends_at, start_date, end_date, location, notes, updated_at, id, space_id, type, created_by, created_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'event', ?, ?)`,
-          [...values, crypto.randomUUID(), spaceId, userId, now])
+          [...values, id, spaceId, userId, now])
+        await onCreated?.(id)
       }
       onDone()
     } catch {

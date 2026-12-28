@@ -64,6 +64,7 @@ Conferir o remoto com: `npx supabase@3.8.0 migration list --remote=pkqhhrguvmvus
 | `20270102120000_profiles` | Nome de usuário (`profiles` + RPCs) |
 | `20270103120000_inbox` | `space_events`, `inbox_seen`, gatilhos, invólucro do upload |
 | `20270104120000_event_cards` | Colunas de evento em `cards`, upload |
+| `20270105120000_space_settings_rpc` | RPCs de configurações do espaço |
 
 Aplicadas e confirmadas pelo usuário até `20261228120000`. Até `20270102120000` aplicadas; `20270103120000` entregue, ainda não aplicada.
 
@@ -102,9 +103,8 @@ A especificação (`ESPECIFICACAO_TECNICA_CONSOLIDADA.md` v1.1.0) continua sendo
 Etiquetas, Comentários, Prioridade, nome de usuário e Entrada: entregues. Próximos itens sem ordem fixada; o design novo está em preparação pelo usuário.
 
 ### 5.3 Demais pendências (sem ordem fixada)
-- Edição do fuso do espaço.
-- Tela de configurações do espaço (nome, fuso, retenção da Lixeira) e RPC correspondente.
-- Remoção definitiva por RPC (`delete_card_permanently`, `empty_trash`, `delete_space`) e ação "Esvaziar Lixeira".
+- Entregue: configurações do espaço (só o criador), Esvaziar Lixeira, nomes dos participantes, busca em eventos, etiqueta filtrada em cartão novo. Depois: design novo; Google Calendar e lembretes ficam para depois.
+- Remoção definitiva por RPC (`delete_card_permanently`, `empty_trash`, `delete_space`) (a ação "Esvaziar Lixeira" usa a fila).
 - Purga de convites terminais após 30 dias (decisão 7.7; **não implementada**).
 - Reconciliar o convite por link com a decisão de HMAC (§4.3).
 - Transferência de posse (exige alterar os gatilhos de `spaces.created_by` e `space_members.role`).

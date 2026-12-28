@@ -59,6 +59,7 @@ export function MuralPage() {
   const [search, setSearch] = useState('')
   const [labelFilter, setLabelFilter] = useState<string | null>(null)
   const [onlyPriority, setOnlyPriority] = useState(false)
+  const [useFilterLabel, setUseFilterLabel] = useState(true)
   const database = service.getDatabase()
   const spaceId = currentSpace?.id ?? null
 
@@ -174,6 +175,15 @@ export function MuralPage() {
     setFormError(null)
   }
 
+  // Cartão novo com filtro ativo: marca com a etiqueta filtrada, se a opção estiver ligada.
+  async function tagNewCard(cardId: string) {
+    if (!database || !spaceId || !activeFilter || !useFilterLabel) return
+    await (database as unknown as CardDatabase).execute(
+      'INSERT INTO card_labels (id, card_id, label_id, space_id, created_at) VALUES (?, ?, ?, ?, ?)',
+      [crypto.randomUUID(), cardId, activeFilter, spaceId, new Date().toISOString()],
+    )
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!database || !user || !spaceId) return
@@ -195,15 +205,17 @@ export function MuralPage() {
         const db = database as unknown as CardDatabase
         const link = { title, url, description: body }
         if (editingId) await updateLink(db, editingId, link)
-        else await createLink(db, { ...link, spaceId, userId: user.id })
+        else await tagNewCard(await createLink(db, { ...link, spaceId, userId: user.id }))
       } else if (kind === 'list') {
         const db = database as unknown as CardDatabase
         if (editingId) await renameList(db, editingId, title)
-        else await createList(db, { title, spaceId, userId: user.id })
+        else await tagNewCard(await createList(db, { title, spaceId, userId: user.id }))
       } else if (editingId) {
         await updateCard(database as unknown as CardDatabase, editingId, input)
       } else {
-        await createCard(database as unknown as CardDatabase, { spaceId, title, body, userId: user.id })
+        await tagNewCard(
+          await createCard(database as unknown as CardDatabase, { spaceId, title, body, userId: user.id }),
+        )
       }
       setFormOpen(false)
       setEditingId(null)
@@ -328,9 +340,17 @@ export function MuralPage() {
         </div>
       )}
 
+      {formOpen && !editingId && activeFilter && (
+        <label>
+          <input type="checkbox" checked={useFilterLabel} onChange={(e) => setUseFilterLabel(e.target.checked)} />{' '}
+          Marcar com a etiqueta “{labels.find((l) => l.id === activeFilter)?.name}”
+        </label>
+      )}
+
       {formOpen && currentSpace && kind === 'event' && user && (
         <EventForm key={editingId ?? 'new'} card={activeCards.find((c) => c.id === editingId)}
-          spaceId={currentSpace.id} userId={user.id} timeZone={currentSpace.timezone ?? 'America/Sao_Paulo'} onDone={cancelForm} />
+          spaceId={currentSpace.id} userId={user.id} timeZone={currentSpace.timezone ?? 'America/Sao_Paulo'} onDone={cancelForm}
+          onCreated={tagNewCard} />
       )}
 
       {formOpen && currentSpace && kind !== 'event' && (

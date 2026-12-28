@@ -19,7 +19,8 @@ trap 'rm -rf "$tmp"' EXIT   # o arquivo sem criptografia nunca fica no disco
 npx --yes supabase@3.8.0 db dump --remote="$REF" --data-only --schema public,private -f "$tmp/dados.sql"
 grep -q 'INSERT INTO\|^COPY ' "$tmp/dados.sql" || { echo "Backup vazio; nada foi salvo."; exit 1; }
 # Na restauração, os gatilhos não podem rodar (mudariam datas e posições).
-sed -i '1i SET session_replication_role = replica;' "$tmp/dados.sql"
+grep -q '^SET session_replication_role = replica;' "$tmp/dados.sql" ||
+  sed -i '1i SET session_replication_role = replica;' "$tmp/dados.sql"
 
 out="$DEST/mural-$(date +%Y-%m-%d_%H%M%S).sql.age"
 echo "Crie a senha deste backup e guarde no gerenciador de senhas:"

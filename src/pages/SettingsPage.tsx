@@ -6,6 +6,7 @@ import { SettingsIcon } from '../components/ui/icons'
 import { LabelsSection } from '../labels/labels'
 import { InboxModeSetting } from '../inbox/InboxModeSetting'
 import { NameForm } from '../profiles/NameForm'
+import { SpaceSettings } from '../spaces/SpaceSettings'
 import { SpacesSection } from '../spaces/SpacesSection'
 import { useSync } from '../sync/sync-context'
 import { UploadProblemsSection } from '../sync/UploadProblemsSection'
@@ -65,6 +66,8 @@ export function SettingsPage() {
       <InboxModeSetting />
 
       <SpacesSection />
+
+      <SpaceSettings />
 
       <LabelsSection />
 

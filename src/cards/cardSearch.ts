@@ -11,7 +11,7 @@ export function filterCards(cards: CardRow[], query: string): CardRow[] {
   if (terms.length === 0) return cards
   return cards.filter((card) => {
     const haystack = normalizeText(
-      [card.title, card.body, card.url, card.link_description, card.items_text]
+      [card.title, card.body, card.url, card.link_description, card.items_text, card.location, card.notes]
         .filter((part): part is string => typeof part === 'string')
         .join('\n'),
     )
