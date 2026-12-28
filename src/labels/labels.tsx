@@ -1,4 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { closestCenter, DndContext, type DragEndEvent } from '@dnd-kit/core'
+import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { useDragSensors } from '../cards/dragSensors'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import type { CardDatabase } from '../cards/cardMutations'
 import type { PowerSyncDatabaseLike } from '../sync/powerSyncDatabase'
 import { useSpaces } from '../spaces/spaces-context'
@@ -83,7 +87,21 @@ export function CardLabels({ cardId, spaceId, labels, links }: {
   )
 }
 
+function SortableRow({ id, name, children }: { id: string; name: string; children: ReactNode }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
+    useSortable({ id })
+  return (
+    <div ref={setNodeRef} className={styles.formActions} {...attributes} {...listeners}
+      style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.6 : 1, touchAction: 'manipulation' }}>
+      <span ref={setActivatorNodeRef} data-drag-handle className={styles.dragHandle}
+        aria-label={`Arraste para reordenar ${name}`}>⠿</span>
+      {children}
+    </div>
+  )
+}
+
 export function LabelsSection() {
+  const sensors = useDragSensors()
   const database = useSync().service.getDatabase() as unknown as CardDatabase | null
   const spaceId = useSpaces().currentSpace?.id ?? null
   const { labels } = useLabels(spaceId)
@@ -101,13 +119,13 @@ export function LabelsSection() {
     }
   }
 
-  // Renumera todas: corrige buracos e empates de posição.
-  async function move(index: number, step: -1 | 1) {
-    const order = labels.map((l) => l.id)
-    const [id = ''] = order.splice(index, 1)
-    order.splice(index + step, 0, id)
-    for (const [position, labelId] of order.entries()) {
-      await run('UPDATE labels SET position = ? WHERE id = ? AND position IS NOT ?', [position, labelId, position])
+  // Ao soltar, renumera todas: corrige buracos e empates de posição.
+  async function reorder({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return
+    const ids = labels.map((l) => l.id)
+    const order = arrayMove(ids, ids.indexOf(String(active.id)), ids.indexOf(String(over.id)))
+    for (const [position, id] of order.entries()) {
+      await run('UPDATE labels SET position = ? WHERE id = ? AND position IS NOT ?', [position, id, position])
     }
   }
 
@@ -126,12 +144,10 @@ export function LabelsSection() {
   return (
     <section className={styles.cardForm} aria-labelledby="etiquetas-title">
       <h2 id="etiquetas-title" className={styles.formTitle}>Etiquetas</h2>
-      {labels.map((label, index) => (
-        <div key={label.id} className={styles.formActions}>
-          <button type="button" className={styles.secondaryButton} aria-label={`Subir ${label.name}`}
-            disabled={index === 0} onClick={() => void move(index, -1)}>↑</button>
-          <button type="button" className={styles.secondaryButton} aria-label={`Descer ${label.name}`}
-            disabled={index === labels.length - 1} onClick={() => void move(index, 1)}>↓</button>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={(e) => void reorder(e)}>
+        <SortableContext items={labels.map((l) => l.id)} strategy={verticalListSortingStrategy}>
+      {labels.map((label) => (
+        <SortableRow key={label.id} id={label.id} name={label.name}>
           <input type="color" aria-label={`Cor de ${label.name}`} value={label.color ?? '#4a7bd0'}
             onChange={(e) => void run('UPDATE labels SET color = ? WHERE id = ? AND color IS NOT ?', [e.target.value, label.id, e.target.value])} />
           <input key={label.name} className={styles.fieldInput} aria-label={`Nome de ${label.name}`} defaultValue={label.name} maxLength={60}
@@ -147,8 +163,10 @@ export function LabelsSection() {
             }}>
             Excluir
           </button>
-        </div>
+        </SortableRow>
       ))}
+        </SortableContext>
+      </DndContext>
       <form className={styles.formActions} onSubmit={(e) => void create(e)}>
         <input type="color" aria-label="Cor da nova etiqueta" value={color} onChange={(e) => setColor(e.target.value)} />
         <input className={styles.fieldInput} aria-label="Nome da nova etiqueta" placeholder="Nova etiqueta" value={name} maxLength={60}

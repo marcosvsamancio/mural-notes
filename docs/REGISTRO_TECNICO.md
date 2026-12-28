@@ -177,3 +177,7 @@ Testes: harness tools/validation/fatia-b/ (65 asserções sequenciais + C1–C6 
 ## Incidente pós-publicação (27/12/2026)
 - Chrome em tela preta ("MIME type text/html" no script): versão antiga em cache pedindo arquivo inexistente. Correção: cancelar o service worker. Agora `index.html` faz isso sozinho uma vez e `/assets/` ausente não devolve mais o `index.html`.
 - Firefox "Erro de sincronização" com `UnknownError` ao abrir o banco OPFS: resolvido limpando os dados do site (apaga a cópia local e o que não foi enviado). Causa não determinada.
+
+## Cartão Evento (28/12/2026)
+- Divergência da spec §2.9: sem tabela `card_events`; colunas em `cards` (mesmo caminho do link), com `cards_event_check`. Sem stream nova.
+- Horários são digitados e exibidos no fuso do espaço (`src/events/eventTime.ts`).

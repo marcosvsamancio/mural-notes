@@ -1,22 +1,17 @@
 import { useEffect, useState } from 'react'
 import {
   DndContext,
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
   closestCenter,
-  useSensor,
-  useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core'
 import {
   SortableContext,
-  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { PowerSyncDatabaseLike } from '../sync/powerSyncDatabase'
+import { useDragSensors } from './dragSensors'
 import type { CardDatabase } from './cardMutations'
 import styles from '../pages/pages.module.css'
 import {
@@ -30,17 +25,6 @@ import {
   watchItems,
   type ListItem,
 } from './listItems'
-
-/** No mouse só a alça arrasta (não atrapalha selecionar texto). */
-class HandleMouseSensor extends MouseSensor {
-  static override activators = [
-    {
-      eventName: 'onMouseDown' as const,
-      handler: ({ nativeEvent }: { nativeEvent: MouseEvent }) =>
-        (nativeEvent.target as HTMLElement | null)?.closest('[data-drag-handle]') != null,
-    },
-  ]
-}
 
 function SortableItem({
   item,
@@ -117,12 +101,7 @@ export function ListItems({
   const [failed, setFailed] = useState(false)
   const writer = database as unknown as CardDatabase
 
-  const sensors = useSensors(
-    useSensor(HandleMouseSensor, { activationConstraint: { distance: 6 } }),
-    // Toque: segurar o item por um instante antes de arrastar (rolagem livre).
-    useSensor(TouchSensor, { activationConstraint: { delay: 300, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
+  const sensors = useDragSensors()
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event

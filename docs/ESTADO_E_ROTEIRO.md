@@ -22,12 +22,12 @@ Suíte de testes no último registro: **322 testes** (Vitest) + suítes SQL em `
 | Cartão Texto (criar, editar, excluir) | Validado | Limite do conteúdo: 20.000 caracteres. |
 | Cartão Lista (itens: criar, editar, marcar, remover, reordenar) | Validado | Reordenar: arrastar pela alça (mouse), segurar ~0,3 s (toque), teclado. Item **não** sobe o cartão na ordem. |
 | Cartão Link | Implementado | Um link por cartão (`cards.url` + `cards.link_description`), só `http/https`. Sem prévia, sem provedor. |
-| Cartão Evento | **Não implementado** | Depende de `card_events` (spec §2.9) e de editar o fuso do espaço. |
+| Cartão Evento | Implementado | Horário ou dia inteiro, local e observações; misturado aos outros no Mural (por atividade); passado fica marcado "Já passou". Sem lembretes. Fuso do espaço ainda não editável. Não testado no navegador. |
 | Comentários | Implementado | No cartão do Mural; só o autor exclui. Autor aparece como "Você"/"Outra pessoa" (sem `profiles`). Não testado no navegador. |
 | Fixar, Prioridade, Arquivar | Implementado | Prioridades: aba lista os cartões marcados. Ordem do Mural: fixados primeiro, depois atividade recente. |
 | Lixeira | Implementado | "Excluir" move para a Lixeira; restaurar; excluir de vez (só de dentro). Limpeza automática diária (pg_cron, 03:17 UTC) após 30 dias; arquivados nunca expiram. |
 | Busca | Implementado | Só no espaço atual, sem acentos/caixa, título/texto/link/observação/itens; **sem filtros por tipo/etiqueta/estado**. |
-| Etiquetas | Implementado | Criar, renomear, colorir, reordenar e excluir em Ajustes; marcar no Mural e no Arquivo; filtro no Mural. Falta sugerir a etiqueta filtrada ao criar cartão. |
+| Etiquetas | Implementado | Criar, renomear, colorir, reordenar (arrastando) e excluir em Ajustes; marcar no Mural e no Arquivo; filtro no Mural. Falta sugerir a etiqueta filtrada ao criar cartão. |
 | Entrada | Validado | Seção própria, com badge; ver decisões no fim do §3 e o REGISTRO_TECNICO. |
 | Convites por e-mail (sem envio de e-mail) | Validado em teste manual | O convidado, com e-mail confirmado igual ao convidado, vê o convite ao entrar e aceita; vale 7 dias. |
 | Convite por link | Implementado | Uso único, 7 dias, até 5 ativos por espaço; token mostrado uma vez; exige conta com e-mail confirmado. Migration aplicada. |
@@ -63,6 +63,7 @@ Conferir o remoto com: `npx supabase@3.8.0 migration list --remote=pkqhhrguvmvus
 | `20270101120000_merge_pin_into_priority` | Fixados viram Prioridade |
 | `20270102120000_profiles` | Nome de usuário (`profiles` + RPCs) |
 | `20270103120000_inbox` | `space_events`, `inbox_seen`, gatilhos, invólucro do upload |
+| `20270104120000_event_cards` | Colunas de evento em `cards`, upload |
 
 Aplicadas e confirmadas pelo usuário até `20261228120000`. Até `20270102120000` aplicadas; `20270103120000` entregue, ainda não aplicada.
 
@@ -101,7 +102,7 @@ A especificação (`ESPECIFICACAO_TECNICA_CONSOLIDADA.md` v1.1.0) continua sendo
 Etiquetas, Comentários, Prioridade, nome de usuário e Entrada: entregues. Próximos itens sem ordem fixada; o design novo está em preparação pelo usuário.
 
 ### 5.3 Demais pendências (sem ordem fixada)
-- Cartão Evento + edição do fuso do espaço.
+- Edição do fuso do espaço.
 - Tela de configurações do espaço (nome, fuso, retenção da Lixeira) e RPC correspondente.
 - Remoção definitiva por RPC (`delete_card_permanently`, `empty_trash`, `delete_space`) e ação "Esvaziar Lixeira".
 - Purga de convites terminais após 30 dias (decisão 7.7; **não implementada**).

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { EventDetails } from '../events/EventDetails'
 import { Comments } from '../comments/Comments'
 import { CardLabels, LabelName, useLabels } from '../labels/labels'
 import { deleteCard, type CardDatabase } from '../cards/cardMutations'
@@ -84,6 +85,7 @@ export function ArchivePage() {
               <article key={card.id} id={`cartao-${card.id}`} className={styles.cardItem}>
                 <h3>{card.title}</h3>
                 {card.body && <p className={styles.cardBody}>{card.body}</p>}
+                <EventDetails card={card} timeZone={currentSpace?.timezone ?? 'America/Sao_Paulo'} />
                 {card.state === 'archived' ? (
                   <CardLabels cardId={card.id} spaceId={card.space_id} labels={labels} links={links} />
                 ) : (

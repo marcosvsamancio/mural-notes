@@ -122,6 +122,12 @@ export class FakePowerSyncDatabase implements PowerSyncDatabaseLike {
           last_activity_at: updated_at,
           url: null,
           link_description: null,
+          starts_at: null,
+          ends_at: null,
+          start_date: null,
+          end_date: null,
+          location: null,
+          notes: null,
         })
         this.#notifyCardWatchers()
       } else if (sql.includes('UPDATE cards')) {

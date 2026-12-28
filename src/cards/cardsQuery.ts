@@ -10,7 +10,7 @@ import type { CardRow } from '../sync/schema'
 export const CARDS_FOR_SPACE_SQL = `
   SELECT id, space_id, type, title, body, created_by, created_at, updated_at,
          state, previous_state, is_priority, is_pinned,
-         archived_at, trashed_at, last_activity_at, url, link_description,
+         archived_at, trashed_at, last_activity_at, url, link_description, starts_at, ends_at, start_date, end_date, location, notes,
          (SELECT group_concat(text, char(10)) FROM card_list_items i
           WHERE i.card_id = cards.id) AS items_text
   FROM cards

@@ -1,3 +1,5 @@
+import { EventDetails } from '../events/EventDetails'
+import { EventForm } from '../events/EventForm'
 import { useLocation } from 'react-router-dom'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/auth-context'
@@ -42,7 +44,7 @@ export function MuralPage() {
     'loading',
   )
   const location = useLocation()
-  const createKind = (location.state as { create?: 'text' | 'list' | 'link' } | null)?.create
+  const createKind = (location.state as { create?: 'text' | 'list' | 'link' | 'event' } | null)?.create
   const [formOpen, setFormOpen] = useState(!!createKind)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [title, setTitle] = useState('')
@@ -52,7 +54,7 @@ export function MuralPage() {
   const [busy, setBusy] = useState(false)
   const [queueCount, setQueueCount] = useState<number | null>(null)
 
-  const [kind, setKind] = useState<'text' | 'list' | 'link'>(createKind ?? 'text')
+  const [kind, setKind] = useState<'text' | 'list' | 'link' | 'event'>(createKind ?? 'text')
   const [url, setUrl] = useState('')
   const [search, setSearch] = useState('')
   const [labelFilter, setLabelFilter] = useState<string | null>(null)
@@ -144,7 +146,7 @@ export function MuralPage() {
     // Reavalia também quando o estado de sincronização muda.
   }, [database, syncState.kind])
 
-  function startCreate(next: 'text' | 'list' | 'link' = 'text') {
+  function startCreate(next: 'text' | 'list' | 'link' | 'event' = 'text') {
     setKind(next)
     setUrl('')
     setEditingId(null)
@@ -157,7 +159,7 @@ export function MuralPage() {
 
   function startEdit(card: CardRow) {
     setEditingId(card.id)
-    setKind(card.type === 'list' || card.type === 'link' ? card.type : 'text')
+    setKind(card.type === 'list' || card.type === 'link' || card.type === 'event' ? card.type : 'text')
     setUrl(card.url ?? '')
     setTitle(card.title)
     setBody((card.type === 'link' ? card.link_description : card.body) ?? '')
@@ -315,6 +317,9 @@ export function MuralPage() {
           >
             Novo link
           </button>
+          <button type="button" className={styles.secondaryButton} onClick={() => startCreate('event')} disabled={busy}>
+            Novo evento
+          </button>
           {notice && (
             <p className={styles.noticeText} role="status">
               {notice}
@@ -323,10 +328,15 @@ export function MuralPage() {
         </div>
       )}
 
-      {formOpen && currentSpace && (
+      {formOpen && currentSpace && kind === 'event' && user && (
+        <EventForm key={editingId ?? 'new'} card={activeCards.find((c) => c.id === editingId)}
+          spaceId={currentSpace.id} userId={user.id} timeZone={currentSpace.timezone ?? 'America/Sao_Paulo'} onDone={cancelForm} />
+      )}
+
+      {formOpen && currentSpace && kind !== 'event' && (
         <form className={styles.cardForm} onSubmit={(event) => void handleSubmit(event)}>
           <h2 className={styles.formTitle}>
-            {editingId ? 'Editar' : { text: 'Novo cartão', list: 'Nova lista', link: 'Novo link' }[kind]}
+            {editingId ? 'Editar' : { text: 'Novo cartão', list: 'Nova lista', link: 'Novo link', event: '' }[kind]}
           </h2>
           <label className={styles.fieldLabel} htmlFor="card-title">
             Título
@@ -451,6 +461,7 @@ export function MuralPage() {
               style={card.is_priority ? { borderColor: '#d98e04', borderWidth: 3 } : undefined}>
               <h2 className={styles.cardTitle}>{card.title}</h2>
               {card.body ? <p className={styles.cardBody}>{card.body}</p> : null}
+              <EventDetails card={card} timeZone={currentSpace?.timezone ?? 'America/Sao_Paulo'} />
               {card.type === 'link' && normalizeUrl(card.url ?? '') && (
                 <a
                   className={styles.cardLink}

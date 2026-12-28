@@ -55,7 +55,7 @@ export function InboxPage() {
         <>
           <p className={styles.description}>Nada novo por aqui</p>
           <div className={styles.formActions}>
-            {([['text', 'Novo texto'], ['list', 'Nova lista'], ['link', 'Novo link']] as const).map(([kind, label]) => (
+            {([['text', 'Novo texto'], ['list', 'Nova lista'], ['link', 'Novo link'], ['event', 'Novo evento']] as const).map(([kind, label]) => (
               <Link key={kind} className={styles.secondaryButton} to="/" state={{ create: kind }}>{label}</Link>
             ))}
           </div>
