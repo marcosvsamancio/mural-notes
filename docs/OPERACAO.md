@@ -69,7 +69,9 @@ Sem a CLI instalada, `npx supabase@3.8.0 …` funciona. O CLI 3.x sem `--remote=
 
 ## 7. Backup (hoje não há rotina automatizada — fazer pelo menos antes de migrations)
 Procedimento definido (manual): retenção 4 semanais + 3 mensais; duas cópias (local e disco externo); criptografar (LUKS e `age`); backup extra antes de migrations; teste de restauração trimestral em ambiente separado; **nunca** guardar senhas, tokens ou sessões; manter fora do backup os segredos administrativos (gerenciador de senhas).
-- Dados: `npx supabase@3.8.0 db dump --linked -f backup-dados.sql --data-only` (requer Docker/Podman; o dump padrão **exclui** o schema `auth`).
+- Dados: `bash tools/backup.sh` (precisa de `age` e Docker ou Podman). Salva os esquemas `public` e `private` em `~/Backups/mural/`, criptografado. Copiar também para o disco externo.
+- Conferir um backup: `age -d arquivo.sql.age | head -20`.
+- Restauração (ainda **não testada**): somente em projeto **novo e vazio**, com todas as migrations aplicadas e as contas recriadas com os mesmos IDs; então `age -d arquivo.sql.age | psql "<conexão do projeto novo>"`.
 - Contas: o `auth` não vem no dump; restaurar exige recriar contas / redefinir senhas / mapear IDs. Manter um inventário criptografado (IDs, e-mails, participações). Não copiar tabelas internas do Auth manualmente.
 
 ## 8. Testes de banco (PostgreSQL descartável)

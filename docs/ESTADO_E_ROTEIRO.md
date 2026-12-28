@@ -111,7 +111,7 @@ Etiquetas, Comentários, Prioridade, nome de usuário e Entrada: entregues. Pró
 - Design novo (cores, tipografia, ícones, tela inicial, nome do app); trocar o ícone provisório do PWA.
 - Limpeza técnica: remover `src/persistence-poc/`, `/diagnostico-persistencia`, `test_records`, `src/powersync-revocation-poc/` e os testes `src/sync/__tmp_*.test.ts` (sobras de experimento); decidir o destino de `prova-revogacao.html`.
 - Segurança antes de qualquer uso mais amplo: desabilitar **Development Tokens** no PowerSync; revisar a exposição da rota de diagnóstico; manter apenas a chave `anon` no cliente.
-- Backups (ver `OPERACAO.md` §7) — hoje **não há rotina**.
+- Backups: `tools/backup.sh` (manual). Falta o primeiro backup real e testar a restauração.
 - Validações em aparelho real listadas no fim do §2.
 
 ## 6. Riscos conhecidos
