@@ -27,8 +27,8 @@ Suíte de testes no último registro: **322 testes** (Vitest) + suítes SQL em `
 | Fixar, Prioridade, Arquivar | Implementado | Prioridades: aba lista os cartões marcados. Ordem do Mural: fixados primeiro, depois atividade recente. |
 | Lixeira | Implementado | "Excluir" move para a Lixeira; restaurar; excluir de vez (só de dentro). Limpeza automática diária (pg_cron, 03:17 UTC) após 30 dias; arquivados nunca expiram. |
 | Busca | Implementado | Só no espaço atual, sem acentos/caixa, título/texto/link/observação/itens; **sem filtros por tipo/etiqueta/estado**. |
-| Etiquetas | Implementado | Criar, renomear, colorir e excluir em Ajustes; marcar no cartão; filtro no Mural. Falta reordenar. Não testado no navegador. Cartão não tem cor própria. |
-| Entrada (acontecimentos de outros participantes) | **Não implementado** | Ver §5. O servidor já grava `card_activity` (`created`/`updated`) para cartões, sem leitura no cliente. |
+| Etiquetas | Implementado | Criar, renomear, colorir, reordenar e excluir em Ajustes; marcar no Mural e no Arquivo; filtro no Mural. Falta sugerir a etiqueta filtrada ao criar cartão. |
+| Entrada | Validado | Seção própria, com badge; ver decisões no fim do §3 e o REGISTRO_TECNICO. |
 | Convites por e-mail (sem envio de e-mail) | Validado em teste manual | O convidado, com e-mail confirmado igual ao convidado, vê o convite ao entrar e aceita; vale 7 dias. |
 | Convite por link | Implementado | Uso único, 7 dias, até 5 ativos por espaço; token mostrado uma vez; exige conta com e-mail confirmado. Migration aplicada. |
 | Remover participante | Implementado | Só o criador. Migration aplicada. Transferência de posse: **fora de prioridade** (decisão do usuário). |
@@ -71,7 +71,7 @@ Edge Function: `upload-crud` v1 (não muda ao ampliar a RPC). Sync Streams publi
 ### Decisões de 27/12/2026: Prioridade e Entrada
 **Prioridade (validado pelo usuário):** substitui "Fixar" e a seção Prioridades; fica no topo do Mural, com destaque e filtro "Só prioridades".
 
-**Próximas entregas (decidido, não implementado):** nenhuma da lista abaixo. Nome de usuário: validado. Entrada: implementada, falta validar (a preferência de comportamento é por aparelho).
+**Próximas entregas (decidido, não implementado):** nenhuma da lista abaixo. Nome de usuário: validado. Entrada: validada (a preferência de comportamento é por aparelho).
 
 **Entrada:** seção própria na barra, com badge numerado (conta só avisos dos outros). Em Ajustes, "Comportamento da Entrada":
 - "Mostrar as últimas atualizações" (padrão, 7 dias; opções 1, 7, 30): histórico com todas as alterações, destacando as novas dos outros.
@@ -91,25 +91,14 @@ A especificação (`ESPECIFICACAO_TECNICA_CONSOLIDADA.md` v1.1.0) continua sendo
 6. **`space_settings`** existe (criada por gatilho em `spaces`), mas não há RPC nem tela para alterar a retenção da Lixeira; o texto "30 dias" na tela é fixo.
 7. **Escrita direta:** `authenticated` não escreve mais em `cards` nem em `space_members` (a especificação previa; as políticas RLS de escrita da POC ficaram como segunda camada).
 8. **Mural:** grade de colunas (2 no celular), não masonry (`AGENTS.md` §6).
-9. **`profiles`:** não existe; listas de participantes mostram e-mail.
+9. **`profiles`:** só guarda o nome e não sincroniza pelo PowerSync; listas de participantes mostram e-mail.
 10. **Fuso do espaço:** `create_space` exige fuso; a interface envia o do navegador. O requisito de campo explícito com `America/Sao_Paulo` pré-selecionado (aprovado na Fatia A) **não foi implementado**.
 11. `provider` sem uso.
 12. A RPC `reorder_list_items` (só `service_role`) coexiste com a reordenação real, que usa PATCHes de `position` + `_metadata` e `private.apply_list_reorder`; a primeira não é usada pelo app.
 
 ## 5. Roteiro
 
-Ordem definida pelo usuário: **(1) Etiquetas → (2) Caixa de entrada (Entrada)**; o **design novo** do app está em preparação pelo usuário e será tratado depois (a interface atual segue o design existente). Convite por link foi entregue; transferência de posse está adiada.
-
-### 5.1 Etiquetas (falta reordenar)
-- Decidido na especificação: etiquetas por espaço; criar/renomear/colorir/reordenar/excluir por qualquer membro; excluir remove associações, não cartões; nomes únicos por espaço ignorando caixa e acentos; filtro por etiqueta na busca; limite do nome: 60; cor `#RRGGBB`.
-- **A decidir antes de construir:** algoritmo de normalização do nome (recomendação do experimento 7.8: servidor como autoridade — `trim` + colapso de espaços + `unaccent` + `lower`; o cliente só pré-visualiza; **verificar se a extensão `unaccent` está disponível no Supabase** e documentar que `ß→ss`, `æ→ae` e `œ→oe` contam como duplicata) e a serialização de `labels.position` (travar a linha do espaço, caso O1).
-- Trabalho: migrations `labels` + `card_labels` (FK composta, sem UPDATE em `card_labels`), ampliar a RPC de upload (tombstone `labels` já existe no CHECK), publicação + streams (`labels`, `card_labels`) **no painel do PowerSync**, schema local com `trackPrevious: ['space_id']`, tela de gestão em Ajustes, seletor no formulário do cartão, filtro no Mural, testes SQL (duplicata por acento/caixa, exclusão com vínculos offline, posição concorrente).
-
-### 5.2 Entrada
-- Conceito aprovado: histórico compartilhado (`card_activity`) + leitura individual (`user_activity_state`, `seen_at` do servidor); o autor não recebe a própria ação; ver um acontecimento não marca os outros; dispensa adiada (pós-MVP).
-- **Dependência:** o tipo `commented` só existe com **comentários**. Sem comentários a Entrada mostraria apenas criado/editado. Recomendação: implementar comentários junto ou antes (spec §2.12; resumo das regras no `REGISTRO_TECNICO.md`, seção "Plano de expansão vertical").
-- **A decidir:** onde fica a Entrada na navegação (hoje: Mural, Prioridades, Arquivo, Ajustes) e se mudanças em itens de lista geram atividade.
-- Trabalho: completar `card_activity` (`comment_id`, FK quádrupla), `user_activity_state` (privilégio de coluna em `seen_at`, RLS por usuário), streams por espaço e por usuário, tela, contador.
+Etiquetas, Comentários, Prioridade, nome de usuário e Entrada: entregues. Próximos itens sem ordem fixada; o design novo está em preparação pelo usuário.
 
 ### 5.3 Demais pendências (sem ordem fixada)
 - Cartão Evento + edição do fuso do espaço.
@@ -118,7 +107,6 @@ Ordem definida pelo usuário: **(1) Etiquetas → (2) Caixa de entrada (Entrada)
 - Purga de convites terminais após 30 dias (decisão 7.7; **não implementada**).
 - Reconciliar o convite por link com a decisão de HMAC (§4.3).
 - Transferência de posse (exige alterar os gatilhos de `spaces.created_by` e `space_members.role`).
-- `profiles` (nome de exibição).
 - Design novo (cores, tipografia, ícones, tela inicial, nome do app); trocar o ícone provisório do PWA.
 - Limpeza técnica: remover `src/persistence-poc/`, `/diagnostico-persistencia`, `test_records`, `src/powersync-revocation-poc/` e os testes `src/sync/__tmp_*.test.ts` (sobras de experimento); decidir o destino de `prova-revogacao.html`.
 - Segurança antes de qualquer uso mais amplo: desabilitar **Development Tokens** no PowerSync; revisar a exposição da rota de diagnóstico; manter apenas a chave `anon` no cliente.

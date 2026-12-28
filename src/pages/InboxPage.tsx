@@ -22,7 +22,7 @@ function ago(at: number, now: number) {
 
 function target(row: Row) {
   if (row.kind.startsWith('label_')) return '/ajustes'
-  if (row.kind === 'archived' || row.kind === 'deleted') return '/arquivo'
+  if (row.kind === 'archived' || row.kind === 'deleted') return `/arquivo#cartao-${row.card_id}`
   return `/#cartao-${row.card_id}`
 }
 

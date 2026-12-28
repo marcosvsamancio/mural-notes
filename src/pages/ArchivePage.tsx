@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { Comments } from '../comments/Comments'
+import { CardLabels, LabelName, useLabels } from '../labels/labels'
 import { deleteCard, type CardDatabase } from '../cards/cardMutations'
 import { restoreCard, trashCard, trashDaysLeft, unarchiveCard } from '../cards/cardState'
 import { watchCardsForSpace } from '../cards/cardsQuery'
@@ -16,6 +19,14 @@ export function ArchivePage() {
   const [failed, setFailed] = useState(false)
   const database = service.getDatabase()
   const spaceId = currentSpace?.id ?? null
+
+  const { labels, links } = useLabels(spaceId)
+  const { hash } = useLocation()
+
+  // Vindo da Entrada: rola até o cartão tocado.
+  useEffect(() => {
+    if (loaded && hash) document.getElementById(hash.slice(1))?.scrollIntoView?.({ block: 'center' })
+  }, [loaded, hash])
 
   useEffect(() => {
     if (!database || !spaceId) return
@@ -70,8 +81,19 @@ export function ArchivePage() {
           <h2>{section.title}</h2>
           <div className={styles.cardsGrid}>
             {section.cards.map((card) => (
-              <article key={card.id} className={styles.cardItem}>
+              <article key={card.id} id={`cartao-${card.id}`} className={styles.cardItem}>
                 <h3>{card.title}</h3>
+                {card.body && <p className={styles.cardBody}>{card.body}</p>}
+                {card.state === 'archived' ? (
+                  <CardLabels cardId={card.id} spaceId={card.space_id} labels={labels} links={links} />
+                ) : (
+                  <p>
+                    {labels
+                      .filter((l) => links.some((k) => k.card_id === card.id && k.label_id === l.id))
+                      .map((l) => <span key={l.id}><LabelName label={l} /> </span>)}
+                  </p>
+                )}
+                <Comments cardId={card.id} spaceId={card.space_id} readOnly={card.state === 'trash'} />
                 {card.state === 'trash' && (
                   <p className={styles.cardBody}>
                     {(() => {

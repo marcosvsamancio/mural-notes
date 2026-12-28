@@ -7,7 +7,9 @@ import styles from '../pages/pages.module.css'
 
 type Comment = { id: string; author_id: string; body: string; created_at: string }
 
-export function Comments({ cardId, spaceId }: { cardId: string; spaceId: string }) {
+export function Comments({ cardId, spaceId, readOnly = false }: {
+  cardId: string; spaceId: string; readOnly?: boolean
+}) {
   const database = useSync().service.getDatabase()
   const { userId, names } = useProfiles()
   const [comments, setComments] = useState<Comment[]>([])
@@ -48,6 +50,8 @@ export function Comments({ cardId, spaceId }: { cardId: string; spaceId: string 
     if (ok) setText('')
   }
 
+  if (readOnly && !comments.length) return null
+
   return (
     <details>
       <summary>Comentários{comments.length ? ` (${comments.length})` : ''}</summary>
@@ -58,7 +62,7 @@ export function Comments({ cardId, spaceId }: { cardId: string; spaceId: string 
             {new Date(c.created_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
           </p>
           <p className={styles.cardBody}>{c.body}</p>
-          {c.author_id === userId && (
+          {!readOnly && c.author_id === userId && (
             <button type="button" className={styles.secondaryButton}
               onClick={() => {
                 if (window.confirm('Excluir este comentário?')) void run('DELETE FROM comments WHERE id = ?', [c.id])
@@ -68,11 +72,13 @@ export function Comments({ cardId, spaceId }: { cardId: string; spaceId: string 
           )}
         </div>
       ))}
+      {!readOnly && (
       <form onSubmit={(e) => void send(e)}>
         <textarea className={styles.fieldInput} aria-label="Novo comentário" rows={2} maxLength={10000}
           value={text} onChange={(e) => setText(e.target.value)} />
         <button type="submit" className={styles.secondaryButton} disabled={!text.trim()}>Comentar</button>
       </form>
+      )}
       {error && <p role="alert" className={styles.errorText}>Não foi possível salvar neste dispositivo.</p>}
     </details>
   )

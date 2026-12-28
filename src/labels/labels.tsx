@@ -101,6 +101,16 @@ export function LabelsSection() {
     }
   }
 
+  // Renumera todas: corrige buracos e empates de posição.
+  async function move(index: number, step: -1 | 1) {
+    const order = labels.map((l) => l.id)
+    const [id = ''] = order.splice(index, 1)
+    order.splice(index + step, 0, id)
+    for (const [position, labelId] of order.entries()) {
+      await run('UPDATE labels SET position = ? WHERE id = ? AND position IS NOT ?', [position, labelId, position])
+    }
+  }
+
   async function create(event: FormEvent) {
     event.preventDefault()
     const clean = name.trim()
@@ -116,8 +126,12 @@ export function LabelsSection() {
   return (
     <section className={styles.cardForm} aria-labelledby="etiquetas-title">
       <h2 id="etiquetas-title" className={styles.formTitle}>Etiquetas</h2>
-      {labels.map((label) => (
+      {labels.map((label, index) => (
         <div key={label.id} className={styles.formActions}>
+          <button type="button" className={styles.secondaryButton} aria-label={`Subir ${label.name}`}
+            disabled={index === 0} onClick={() => void move(index, -1)}>↑</button>
+          <button type="button" className={styles.secondaryButton} aria-label={`Descer ${label.name}`}
+            disabled={index === labels.length - 1} onClick={() => void move(index, 1)}>↓</button>
           <input type="color" aria-label={`Cor de ${label.name}`} value={label.color ?? '#4a7bd0'}
             onChange={(e) => void run('UPDATE labels SET color = ? WHERE id = ? AND color IS NOT ?', [e.target.value, label.id, e.target.value])} />
           <input key={label.name} className={styles.fieldInput} aria-label={`Nome de ${label.name}`} defaultValue={label.name} maxLength={60}
