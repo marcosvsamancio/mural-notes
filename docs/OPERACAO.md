@@ -38,15 +38,15 @@ Se o app mostrar "Erro de sincronização" e o console disser `Attempt … to op
 1. `git add -A && git commit -m "…"` (antes de aplicar qualquer pacote).
 2. Aplicar os arquivos (zip/PR) e rodar `npm install && npm test`.
 3. Se houver migration nova, **simular**:
-   `npx supabase@3.6.0 db push --remote=pkqhhrguvmvuszwkyakh --dry-run`
+   `npx supabase@3.8.0 db push --remote=pkqhhrguvmvuszwkyakh --dry-run`
    Conferir que lista exatamente os arquivos esperados.
-4. Aplicar: `npx supabase@3.6.0 db push --remote=pkqhhrguvmvuszwkyakh` (cada arquivo roda em transação; erro no meio = nada daquele arquivo é aplicado). Se pedir autenticação: `npx supabase@3.6.0 login`; se pedir senha do banco, digitar no terminal (nunca colar em conversa).
-5. Conferir: `npx supabase@3.6.0 migration list --remote=pkqhhrguvmvuszwkyakh`.
+4. Aplicar: `npx supabase@3.8.0 db push --remote=pkqhhrguvmvuszwkyakh` (cada arquivo roda em transação; erro no meio = nada daquele arquivo é aplicado). Se pedir autenticação: `npx supabase@3.8.0 login`; se pedir senha do banco, digitar no terminal (nunca colar em conversa).
+5. Conferir: `npx supabase@3.8.0 migration list --remote=pkqhhrguvmvuszwkyakh`.
 6. **Banco antes do app:** só então `git push` (a Vercel publica o app que já espera o banco novo).
 7. Se a mudança criou tabela sincronizada: ver §4.
 8. Atualizar `ESTADO_E_ROTEIRO.md` §2–§3.
 
-Sem a CLI instalada, `npx supabase@3.6.0 …` funciona. O CLI 3.x sem `--remote=<ref>` mira o banco **local**.
+Sem a CLI instalada, `npx supabase@3.8.0 …` funciona. O CLI 3.x sem `--remote=<ref>` mira o banco **local**.
 
 ## 4. Tabela nova sincronizada (checklist)
 1. Migration: tabela, RLS (só SELECT para membros), sem grants de escrita para `authenticated`, FK composta com `space_id`, `UNIQUE (id, space_id)` quando for pai.
@@ -57,7 +57,7 @@ Sem a CLI instalada, `npx supabase@3.6.0 …` funciona. O CLI 3.x sem `--remote=
 6. Esperar 1–2 minutos e recarregar o app.
 
 ## 5. Edge Function `upload-crud`
-- Deploy (só quando `supabase/functions/**` mudar): `npx supabase@3.6.0 functions deploy upload-crud --use-api --yes` (o empacotamento local em contêiner falhou; `--use-api` empacota no servidor, sem Docker).
+- Deploy (só quando `supabase/functions/**` mudar): `npx supabase@3.8.0 functions deploy upload-crud --use-api --yes` (o empacotamento local em contêiner falhou; `--use-api` empacota no servidor, sem Docker).
 - `supabase/config.toml` define `verify_jwt = false` para a função (ela valida o JWT por dentro; o gateway rejeitaria o preflight CORS).
 - Verificação rápida: POST sem `Authorization` deve devolver 401 `{"error":"unauthorized"}`; OPTIONS devolve 200 com CORS.
 
@@ -69,7 +69,7 @@ Sem a CLI instalada, `npx supabase@3.6.0 …` funciona. O CLI 3.x sem `--remote=
 
 ## 7. Backup (hoje não há rotina automatizada — fazer pelo menos antes de migrations)
 Procedimento definido (manual): retenção 4 semanais + 3 mensais; duas cópias (local e disco externo); criptografar (LUKS e `age`); backup extra antes de migrations; teste de restauração trimestral em ambiente separado; **nunca** guardar senhas, tokens ou sessões; manter fora do backup os segredos administrativos (gerenciador de senhas).
-- Dados: `npx supabase@3.6.0 db dump --linked -f backup-dados.sql --data-only` (requer Docker/Podman; o dump padrão **exclui** o schema `auth`).
+- Dados: `npx supabase@3.8.0 db dump --linked -f backup-dados.sql --data-only` (requer Docker/Podman; o dump padrão **exclui** o schema `auth`).
 - Contas: o `auth` não vem no dump; restaurar exige recriar contas / redefinir senhas / mapear IDs. Manter um inventário criptografado (IDs, e-mails, participações). Não copiar tabelas internas do Auth manualmente.
 
 ## 8. Testes de banco (PostgreSQL descartável)

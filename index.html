@@ -24,6 +24,22 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Arquivo de versão antiga que sumiu: renova a página uma vez, sem tocar nos dados. -->
+    <script>
+      addEventListener('error', function (event) {
+        var el = event.target
+        if (!el || el.tagName !== 'SCRIPT' || !navigator.onLine) return
+        try {
+          if (sessionStorage.getItem('mural.recovered')) return
+          sessionStorage.setItem('mural.recovered', '1')
+        } catch (e) { return }
+        var sw = navigator.serviceWorker
+        var done = sw ? sw.getRegistrations().then(function (all) {
+          return Promise.all(all.map(function (r) { return r.unregister() }))
+        }) : Promise.resolve()
+        done.finally(function () { location.reload() })
+      }, true)
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

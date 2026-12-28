@@ -173,3 +173,7 @@ Testes: harness tools/validation/fatia-b/ (65 asserções sequenciais + C1–C6 
 - `space_events` é gerado por gatilhos; o autor vem de `mural.actor` (envio) ou `auth.uid()`.
 - **Armadilha:** `upload_crud_transaction` agora é um invólucro. Alterações de regras vão em `upload_crud_transaction_apply`; não recriar o nome antigo com o corpo completo.
 - "Visto até" é por conta (RPCs `inbox_seen_at`/`mark_inbox_seen`), com cópia local. Eventos com mais de 90 dias são apagados. Comportamento (modo e período) fica no `localStorage` do aparelho.
+
+## Incidente pós-publicação (27/12/2026)
+- Chrome em tela preta ("MIME type text/html" no script): versão antiga em cache pedindo arquivo inexistente. Correção: cancelar o service worker. Agora `index.html` faz isso sozinho uma vez e `/assets/` ausente não devolve mais o `index.html`.
+- Firefox "Erro de sincronização" com `UnknownError` ao abrir o banco OPFS: resolvido limpando os dados do site (apaga a cópia local e o que não foi enviado). Causa não determinada.

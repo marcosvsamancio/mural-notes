@@ -41,7 +41,7 @@ Testes em aparelho real: PWA no celular do casal (criação e edição de cartõ
 
 ## 3. Banco de dados (migrations, em ordem)
 
-Conferir o remoto com: `npx supabase@3.6.0 migration list --remote=pkqhhrguvmvuszwkyakh`.
+Conferir o remoto com: `npx supabase@3.8.0 migration list --remote=pkqhhrguvmvuszwkyakh`.
 
 | Migration | Conteúdo |
 |---|---|
@@ -134,7 +134,7 @@ Ordem definida pelo usuário: **(1) Etiquetas → (2) Caixa de entrada (Entrada)
 
 ## 7. Como retomar o trabalho (novo agente ou nova conversa)
 1. Ler `README.md`, este arquivo, `AGENTS.md` (§§1–16, 19, 22) e, para tocar em sincronização, o `REGISTRO_TECNICO.md`.
-2. Conferir o estado real: `git status`, `git log --oneline | head`, `npx supabase@3.6.0 migration list --remote=pkqhhrguvmvuszwkyakh`, `npm test`.
+2. Conferir o estado real: `git status`, `git log --oneline | head`, `npx supabase@3.8.0 migration list --remote=pkqhhrguvmvuszwkyakh`, `npm test`.
 3. Um editor por vez; `git commit` antes de aplicar qualquer pacote.
 4. Cada entrega: código + testes + (se houver banco) migration testada em PostgreSQL descartável + instruções de aplicação em `OPERACAO.md`. Depois de aplicar: atualizar o §2 e o §3 deste arquivo e **mais nada** (sem relatório por tarefa).
 5. Preferência do usuário: decisões técnicas de baixo risco são tomadas pelo agente; perguntar só sobre segurança, privacidade, custo, perda de dados ou mudança de produto.
